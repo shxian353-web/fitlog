@@ -835,7 +835,7 @@
       max-width: 860px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       height: 56px;
     }
     .nav-btn {
@@ -866,6 +866,76 @@
     .nav-btn .icon-solid { display: none; }
     .nav-btn.active .icon-outline { display: none; }
     .nav-btn.active .icon-solid { display: block; }
+
+    /* ==================== Interactive Muscle Atlas ==================== */
+    .atlas-stage {
+      background: #141417;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 12px 10px 10px;
+      position: relative;
+      user-select: none;
+      touch-action: pan-y;
+      cursor: grab;
+      overflow: hidden;
+    }
+    .atlas-stage:active { cursor: grabbing; }
+    .atlas-svg-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.22s ease;
+    }
+    .atlas-svg-wrap svg {
+      width: 100%;
+      max-width: 300px;
+      height: 360px;
+      display: block;
+    }
+    .atlas-m {
+      fill: #D4D4D8;
+      stroke: #141417;
+      stroke-width: 1.35;
+      stroke-linejoin: round;
+      cursor: pointer;
+      transition: fill 0.14s, opacity 0.14s;
+    }
+    .atlas-m:hover {
+      fill: #F87171;
+    }
+    .atlas-m.active {
+      fill: #DC2626;
+      filter: drop-shadow(0 0 6px rgba(220, 38, 38, 0.7));
+    }
+    .atlas-non {
+      fill: #A1A1AA;
+      stroke: #141417;
+      stroke-width: 1.25;
+      stroke-linejoin: round;
+    }
+    .atlas-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .atlas-angle-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: rgba(255,255,255,0.1);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .muscle-info-card {
+      margin-top: 12px;
+      padding: 14px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--accent-red);
+    }
 
     /* ==================== Modal ==================== */
     .modal-backdrop {
@@ -931,7 +1001,7 @@
     <div class="header-inner">
       <div class="brand">
         <span class="brand-title">FITLOG</span>
-        <span id="appVersionBadge" class="brand-ver mono">V2.1</span>
+        <span id="appVersionBadge" class="brand-ver mono">V2.2</span>
       </div>
       <div class="header-actions">
         <button id="themeToggle" class="icon-pill" title="切换黑白灰层次/纯黑暗夜">深浅切换</button>
@@ -1065,6 +1135,32 @@
       <div id="calDetailCard" class="card"></div>
     </section>
 
+    <!-- ==================== VIEW 2.5: INTERACTIVE MUSCLE ATLAS ==================== -->
+    <section id="view-anatomy" class="view">
+      <div class="card">
+        <div class="card-header" style="margin-bottom:8px;">
+          <div>
+            <h2 class="card-title">全身肌肉交互图谱</h2>
+            <div class="muted">左右滑动旋转身体 · 点击任意一块肌肉查看名称与对应器械</div>
+          </div>
+          <span id="atlasViewTag" class="badge badge-dark">正面</span>
+        </div>
+
+        <div id="atlasStage" class="atlas-stage">
+          <div id="atlasSvgWrap" class="atlas-svg-wrap"></div>
+          <div class="atlas-controls">
+            <button type="button" id="atlasLeftBtn" class="rest-btn">⟲ 向左旋转</button>
+            <span id="atlasAngleLabel" class="atlas-angle-pill">0° · 正面</span>
+            <button type="button" id="atlasRightBtn" class="rest-btn">向右旋转 ⟳</button>
+          </div>
+        </div>
+
+        <div id="muscleInfoBox" class="muscle-info-card">
+          <div class="muted">👆 点击上方人物的任意一块肌肉，即刻标红并显示中英文名称与训练器械。</div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== VIEW 3: TRENDS ==================== -->
     <section id="view-trends" class="view">
       <div class="card">
@@ -1187,6 +1283,17 @@
           <path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1.5A2.5 2.5 0 0 1 22 6.5v13A2.5 2.5 0 0 1 19.5 22h-15A2.5 2.5 0 0 1 2 19.5v-13A2.5 2.5 0 0 1 4.5 4H6V3a1 1 0 0 1 1-1zm-2.5 8v9.5c0 .28.22.5.5.5h14a.5.5 0 0 0 .5-.5V10h-15z"/>
         </svg>
         <span>月历</span>
+      </button>
+      <button type="button" class="nav-btn" data-view="anatomy">
+        <svg class="nav-icon icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="5" r="2.5"/>
+          <path d="M6.5 9.5L12 8.5l5.5 1M12 8.5v7M9.5 15.5l-1.5 6M14.5 15.5l1.5 6M6.5 9.5L5 14M17.5 9.5L19 14"/>
+        </svg>
+        <svg class="nav-icon icon-solid" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="4.8" r="2.7"/>
+          <path d="M6 9.5c0-.7.5-1.3 1.2-1.4L12 7.5l4.8.6c.7.1 1.2.7 1.2 1.4l1.2 4.3a1.1 1.1 0 0 1-2.1.6l-.8-2.8-1 4 1.3 5.5a1.2 1.2 0 0 1-2.3.6L12.8 17h-1.6l-1.5 4.7a1.2 1.2 0 0 1-2.3-.6l1.3-5.5-1-4-.8 2.8a1.1 1.1 0 0 1-2.1-.6L6 9.5z"/>
+        </svg>
+        <span>肌群</span>
       </button>
       <button type="button" class="nav-btn" data-view="trends">
         <svg class="nav-icon icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -1314,7 +1421,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    /* ==================== Life-Fitness Style Faceted Muscular Anatomy Placards ==================== */
+    /* ==================== Life-Fitness MTS Dynamic 3/4 Runner Faceted Anatomy ==================== */
     function renderFrontAnatomy(primary, secondary, callouts) {
       const cls = id => primary.includes(id) ? 'm-pri' : (secondary.includes(id) ? 'm-sec' : 'm-base');
       const labelsHtml = (callouts || []).map(c => `
@@ -1324,70 +1431,63 @@
       `).join('');
 
       return `
-        <g transform="translate(8, 2)">
-          <!-- Head & Jaw (Geometric) -->
-          <polygon points="62,7 72,7 76,14 75,24 67,29 59,24 58,14" class="m-base"/>
-          <!-- Neck -->
-          <polygon points="62,28 72,28 74,36 60,36" class="m-base"/>
+        <g transform="translate(2, 2)">
+          <!-- Dynamic 3/4 Running Man Front (MTS Placard Style) -->
+          <!-- Head looking left -->
+          <polygon points="58,6 70,6 74,13 72,24 63,29 55,25 56,19 52,18 56,13" class="m-base"/>
+          <!-- Neck & Sternocleidomastoid -->
+          <polygon points="62,28 73,24 76,36 62,38" class="m-base"/>
           <!-- Upper Traps -->
-          <polygon points="60,34 45,42 54,44 62,38" class="${cls('trap')}"/>
-          <polygon points="74,34 89,42 80,44 72,38" class="${cls('trap')}"/>
+          <polygon points="73,30 88,35 82,41 72,37" class="${cls('trap')}"/>
+          <polygon points="62,34 52,39 58,43 64,39" class="${cls('trap')}"/>
+
+          <!-- Left Arm (Raised Bent Forward) -->
+          <polygon points="52,39 44,44 45,54 55,48" class="${cls('delt_front')}"/>
+          <polygon points="44,44 37,51 35,61 45,54" class="${cls('bicep')}"/>
+          <polygon points="35,61 28,60 22,38 28,36 37,54" class="m-base"/>
+          <polygon points="22,38 19,32 25,29 29,34 28,38" class="m-base"/>
+
+          <!-- Right Arm (Swinging Back) -->
+          <polygon points="84,36 96,40 94,49 82,46" class="${cls('delt_side')}"/>
+          <polygon points="88,38 80,42 82,48 90,45" class="${cls('delt_front')}"/>
+          <polygon points="96,40 114,48 111,56 93,49" class="${cls('tricep')}"/>
+          <polygon points="94,49 111,56 108,60 91,53" class="${cls('bicep')}"/>
+          <polygon points="114,48 118,53 111,80 105,78 110,55" class="m-base"/>
+          <polygon points="105,78 111,80 109,88 102,86" class="m-base"/>
 
           <!-- Upper Chest (Clavicular Pecs) -->
-          <polygon points="66,40 53,42 47,48 66,48" class="${cls('pec_upper')}"/>
-          <polygon points="68,40 81,42 87,48 68,48" class="${cls('pec_upper')}"/>
-          <!-- Mid/Lower Chest (Sternal Pecs) -->
-          <polygon points="66,48 47,48 48,60 64,62 66,57" class="${cls('pec_mid')}"/>
-          <polygon points="68,48 87,48 86,60 70,62 68,57" class="${cls('pec_mid')}"/>
+          <polygon points="64,39 53,41 51,48 64,48" class="${cls('pec_upper')}"/>
+          <polygon points="65,39 81,41 84,48 65,48" class="${cls('pec_upper')}"/>
+          <!-- Mid/Lower Chest -->
+          <polygon points="64,48 51,48 52,59 63,60" class="${cls('pec_mid')}"/>
+          <polygon points="65,48 84,48 81,61 65,61" class="${cls('pec_mid')}"/>
 
-          <!-- Front Deltoids -->
-          <polygon points="45,42 36,47 38,57 47,54 49,46" class="${cls('delt_front')}"/>
-          <polygon points="89,42 98,47 96,57 87,54 85,46" class="${cls('delt_front')}"/>
-          <!-- Side Deltoids (Outer Cap) -->
-          <polygon points="36,47 31,55 34,63 39,58" class="${cls('delt_side')}"/>
-          <polygon points="98,47 103,55 100,63 95,58" class="${cls('delt_side')}"/>
+          <!-- Serratus & Obliques -->
+          <polygon points="81,58 91,54 88,79 78,80" class="m-base"/>
+          <polygon points="52,59 58,61 59,80 54,78" class="m-base"/>
 
-          <!-- Biceps (Sculpted) -->
-          <polygon points="34,63 42,58 43,76 35,80 31,72" class="${cls('bicep')}"/>
-          <polygon points="100,63 92,58 91,76 99,80 103,72" class="${cls('bicep')}"/>
-          <!-- Forearms & Hands -->
-          <polygon points="35,80 42,77 37,100 31,100 29,88" class="m-base"/>
-          <polygon points="99,80 92,77 97,100 103,100 105,88" class="m-base"/>
-          <polygon points="31,100 37,100 35,109 29,107" class="m-base"/>
-          <polygon points="97,100 103,100 105,107 99,109" class="m-base"/>
+          <!-- 6-Pack Abs (Faceted) -->
+          <polygon points="59,61 66,61 66,69 59,69" class="${cls('abs')}"/>
+          <polygon points="67,61 77,61 76,69 67,69" class="${cls('abs')}"/>
+          <polygon points="59,70 67,70 68,78 60,78" class="${cls('abs')}"/>
+          <polygon points="68,70 76,70 77,78 68,78" class="${cls('abs')}"/>
+          <polygon points="61,79 69,79 71,88 63,87" class="${cls('abs')}"/>
+          <polygon points="70,79 78,79 79,87 71,88" class="${cls('abs')}"/>
 
-          <!-- Obliques / Serratus -->
-          <polygon points="48,60 56,63 55,90 50,86" class="m-base"/>
-          <polygon points="86,60 78,63 79,90 84,86" class="m-base"/>
+          <!-- Hip / Glute side -->
+          <polygon points="79,78 90,80 94,96 84,104 74,98" class="m-base"/>
 
-          <!-- 6-Pack Abs (Faceted Blocks) -->
-          <polygon points="57,63 66,63 66,71 57,71" class="${cls('abs')}"/>
-          <polygon points="68,63 77,63 77,71 68,71" class="${cls('abs')}"/>
-          <polygon points="57,72 66,72 66,80 57,80" class="${cls('abs')}"/>
-          <polygon points="68,72 77,72 77,80 68,80" class="${cls('abs')}"/>
-          <polygon points="58,81 66,81 66,91 59,90" class="${cls('abs')}"/>
-          <polygon points="68,81 76,81 75,90 68,91" class="${cls('abs')}"/>
+          <!-- Front Leg (Lifted Forward - Strong Quads) -->
+          <polygon points="76,88 86,98 54,110 44,102" class="${cls('quad')}"/>
+          <polygon points="44,102 54,110 50,114 40,108" class="m-base"/>
+          <!-- Front Shin & Calf -->
+          <polygon points="42,109 50,113 64,142 56,144" class="${cls('calf')}"/>
+          <polygon points="56,144 64,142 68,148 53,153 50,149" class="m-base"/>
 
-          <!-- Pelvis -->
-          <polygon points="50,88 58,92 67,102 76,92 84,88 85,100 67,106 49,100" class="m-base"/>
-
-          <!-- Quadriceps (3 distinct sculpted heads per leg) -->
-          <!-- Left Quad -->
-          <polygon points="49,100 56,102 53,132 45,128 45,112" class="${cls('quad')}"/>
-          <polygon points="56,102 64,105 62,135 53,132" class="${cls('quad')}"/>
-          <polygon points="64,105 67,106 65,134 62,135" class="${cls('quad')}"/>
-          <!-- Right Quad -->
-          <polygon points="85,100 78,102 81,132 89,128 89,112" class="${cls('quad')}"/>
-          <polygon points="78,102 70,105 72,135 81,132" class="${cls('quad')}"/>
-          <polygon points="70,105 67,106 69,134 72,135" class="${cls('quad')}"/>
-
-          <!-- Knees -->
-          <polygon points="51,134 61,134 60,142 52,142" class="m-base"/>
-          <polygon points="73,134 83,134 82,142 74,142" class="m-base"/>
-
-          <!-- Calves & Shins -->
-          <polygon points="50,143 60,143 58,172 52,172 48,156" class="${cls('calf')}"/>
-          <polygon points="74,143 84,143 86,156 82,172 76,172" class="${cls('calf')}"/>
+          <!-- Back Leg (Extended Down - Quads & Calf) -->
+          <polygon points="84,102 93,97 96,128 84,132" class="${cls('quad')}"/>
+          <polygon points="84,132 96,128 106,162 96,164" class="${cls('calf')}"/>
+          <polygon points="96,164 106,162 108,169 90,171 91,167" class="m-base"/>
 
           ${labelsHtml}
         </g>
@@ -1403,50 +1503,51 @@
       `).join('');
 
       return `
-        <g transform="translate(8, 2)">
-          <!-- Head Back & Neck -->
-          <polygon points="61,7 73,7 76,16 74,26 60,26 58,16" class="m-base"/>
-          <polygon points="61,26 73,26 75,35 59,35" class="m-base"/>
+        <g transform="translate(2, 2)">
+          <!-- Dynamic 3/4 Running Man Back (Exact MTS Placard Style) -->
+          <!-- Head turned left -->
+          <polygon points="50,9 63,7 71,16 69,30 60,35 53,31 51,21 47,16" class="m-base"/>
+          <!-- Neck -->
+          <polygon points="58,34 70,28 76,42 62,46" class="m-base"/>
 
-          <!-- Upper Traps -->
-          <polygon points="59,34 45,42 67,44 89,42 75,34" class="${cls('trap')}"/>
+          <!-- Upper & Mid Trapezius (Diamond Facet) -->
+          <polygon points="69,30 78,42 86,44 77,64 68,54 64,44" class="${cls('trap')}"/>
+          <!-- Rhomboids / Mid-Back -->
+          <polygon points="64,48 77,64 89,61 95,46 84,44" class="${cls('mid_back')}"/>
+          <polygon points="55,50 64,48 68,66 56,64" class="${cls('mid_back')}"/>
 
-          <!-- Mid Back / Rhomboids / Mid Traps -->
-          <polygon points="54,44 67,44 67,68 57,66 51,54" class="${cls('mid_back')}"/>
-          <polygon points="80,44 67,44 67,68 77,66 83,54" class="${cls('mid_back')}"/>
+          <!-- Left Rear Delt & Arm Bent Up -->
+          <polygon points="55,46 43,52 46,61 58,56" class="${cls('delt_rear')}"/>
+          <polygon points="43,52 33,66 41,72 48,60" class="${cls('bicep')}"/>
+          <polygon points="41,72 33,66 37,76 47,68" class="${cls('tricep')}"/>
+          <polygon points="33,66 36,75 18,52 24,48" class="m-base"/>
+          <polygon points="18,52 14,44 20,40 25,46" class="m-base"/>
 
-          <!-- Rear Deltoids -->
-          <polygon points="45,42 35,47 38,58 51,54 54,44" class="${cls('delt_rear')}"/>
-          <polygon points="89,42 99,47 96,58 83,54 80,44" class="${cls('delt_rear')}"/>
+          <!-- Right Rear Delt & Arm Swinging Back -->
+          <polygon points="88,43 102,44 102,54 90,54" class="${cls('delt_rear')}"/>
+          <polygon points="102,44 122,54 118,62 98,55" class="${cls('tricep')}"/>
+          <polygon points="98,55 115,61 112,66 95,59" class="${cls('bicep')}"/>
+          <polygon points="122,54 126,60 119,92 112,90 117,61" class="m-base"/>
+          <polygon points="112,90 119,92 121,102 112,104 109,97" class="m-base"/>
 
-          <!-- Latissimus Dorsi (Wide V-Taper) -->
-          <polygon points="51,54 57,66 64,76 55,86 46,72 45,58" class="${cls('lat')}"/>
-          <polygon points="83,54 77,66 70,76 79,86 88,72 89,58" class="${cls('lat')}"/>
+          <!-- Massive V-Taper Latissimus Dorsi -->
+          <polygon points="56,60 76,65 81,96 71,96 54,75" class="${cls('lat')}"/>
+          <polygon points="77,64 96,55 95,92 86,95 81,76" class="${cls('lat')}"/>
 
-          <!-- Lower Back / Erectors -->
-          <polygon points="57,68 67,68 67,89 55,88" class="m-base"/>
-          <polygon points="77,68 67,68 67,89 79,88" class="m-base"/>
+          <!-- Lower Back / Erectors Diamond -->
+          <polygon points="79,72 86,95 83,106 76,96" class="m-base"/>
 
-          <!-- Triceps (Horseshoe Facets) -->
-          <polygon points="35,58 44,58 43,78 35,80 31,70" class="${cls('tricep')}"/>
-          <polygon points="99,58 90,58 91,78 99,80 103,70" class="${cls('tricep')}"/>
-          <!-- Forearms -->
-          <polygon points="35,80 42,78 37,102 31,102 29,90" class="m-base"/>
-          <polygon points="99,80 92,78 97,102 103,102 105,90" class="m-base"/>
+          <!-- Sculpted Glutes -->
+          <polygon points="68,96 84,104 89,122 72,126 62,112" class="${cls('glute')}"/>
+          <polygon points="85,95 96,98 100,118 89,122 84,104" class="${cls('glute')}"/>
 
-          <!-- Glutes (Sculpted) -->
-          <polygon points="52,88 67,89 67,108 50,106 47,96" class="${cls('glute')}"/>
-          <polygon points="82,88 67,89 67,108 84,106 87,96" class="${cls('glute')}"/>
+          <!-- Hamstrings (Left & Right) -->
+          <polygon points="62,112 72,126 52,142 42,130" class="${cls('hamstring')}"/>
+          <polygon points="76,125 97,119 101,152 84,154" class="${cls('hamstring')}"/>
 
-          <!-- Hamstrings (2 distinct sculpted heads per leg) -->
-          <polygon points="49,106 58,108 55,137 47,134 46,118" class="${cls('hamstring')}"/>
-          <polygon points="58,108 66,108 63,137 55,137" class="${cls('hamstring')}"/>
-          <polygon points="85,106 76,108 79,137 87,134 88,118" class="${cls('hamstring')}"/>
-          <polygon points="76,108 68,108 71,137 79,137" class="${cls('hamstring')}"/>
-
-          <!-- Calves (Diamond Gastrocnemius) -->
-          <polygon points="49,138 62,138 60,158 55,172 51,172 47,154" class="${cls('calf')}"/>
-          <polygon points="72,138 85,138 87,154 83,172 79,172 74,158" class="${cls('calf')}"/>
+          <!-- Calves -->
+          <polygon points="84,154 100,152 103,172 88,172" class="${cls('calf')}"/>
+          <polygon points="44,132 54,142 64,162 52,165" class="${cls('calf')}"/>
 
           ${labelsHtml}
         </g>
@@ -1711,7 +1812,7 @@
     }
 
     /* ==================== Default Data & State ==================== */
-    const APP_VERSION = 'V2.1';
+    const APP_VERSION = 'V2.2';
     const STORAGE_KEY = 'fitlog_v1_state';
     const TIMER_STORAGE_KEY = 'fitlog_v2_timers';
     const BUILTIN_PLACARDS = {
@@ -2591,10 +2692,250 @@
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
       if (viewName === 'today') renderToday();
       if (viewName === 'calendar') renderCalendar();
+      if (viewName === 'anatomy') renderAtlas();
       if (viewName === 'trends') renderTrends();
       if (viewName === 'manage') renderManage();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    /* ==================== Interactive 360° Rotatable Muscle Atlas ==================== */
+    const MUSCLE_DB = {
+      trap: { cn: '斜方肌', en: 'Trapezius', role: '连接颈部与上背，决定上背厚实度与体态挺拔感（薄肌避免耸肩练太粗）', ex: '拉 · 坐姿绳索划船' },
+      delt_front: { cn: '三角肌前束', en: 'Anterior Deltoid', role: '肩膀前侧饱满线条，推类动作核心辅助肌群', ex: '推 · 60° 上斜推举机' },
+      delt_side: { cn: '三角肌中束', en: 'Lateral Deltoid', role: '薄肌宽肩第一核心！决定肩宽和穿 T 恤的衣架子轮廓', ex: '推 · 固定器械侧平举' },
+      delt_rear: { cn: '三角肌后束', en: 'Posterior Deltoid', role: '改善高瘦男生含胸圆肩，让肩膀侧面和背面更立体', ex: '拉 · 蝴蝶机反向飞鸟' },
+      pec_upper: { cn: '上胸（胸大肌锁骨部）', en: 'Upper Pectoralis', role: '撑起锁骨下方挺拔感，决定穿衣领口质感的关键部位', ex: '推 · 上斜推胸 / 60° 推举' },
+      pec_mid: { cn: '中下胸（胸大肌胸肋部）', en: 'Mid / Lower Pectoralis', role: '胸肌主体厚度与清晰下沿、中缝轮廓', ex: '推 · 平躺固定推胸机 + 蝴蝶机夹胸' },
+      bicep: { cn: '肱二头肌', en: 'Biceps Brachii', role: '大臂前侧隆起线条，屈肘发力主力', ex: '拉 · 固定器械二头弯举' },
+      tricep: { cn: '肱三头肌', en: 'Triceps Brachii', role: '占大臂围度 2/3，决定手臂侧面紧致利落感', ex: '推 · 推胸/推肩顺带刺激（可补绳索下压）' },
+      forearm: { cn: '前臂肌群', en: 'Forearms', role: '决定握力与小臂青筋线条感', ex: '拉 · 引体向上 / 高位下拉自然强化' },
+      lat: { cn: '背阔肌', en: 'Latissimus Dorsi', role: '塑造“倒三角”宽背窄腰视觉的核心大肌群', ex: '拉 · 辅助引体向上 + 高位下拉' },
+      mid_back: { cn: '菱形肌 / 中背部', en: 'Rhomboids & Mid-Back', role: '增加背部立体厚度与沟壑细节，把驼背拉直', ex: '拉 · 坐姿绳索划船' },
+      erector: { cn: '竖脊肌（下背）', en: 'Erector Spinae', role: '稳定脊柱与核心力量，保护腰部不受伤', ex: '拉 / 腿 · 划船与下肢稳定发力' },
+      abs: { cn: '腹直肌（六块腹肌）', en: 'Rectus Abdominis', role: '薄肌核心视觉焦点（70% 靠低体脂 + 30% 靠负重卷腹）', ex: '每周 2~3 次 · 器械卷腹 / 举腿' },
+      oblique: { cn: '腹外斜肌 / 鲨鱼线', en: 'External Obliques', role: '收紧腰腹两侧线条，打造人鱼线与紧致腰身', ex: '核心稳定与侧腹控制' },
+      glute: { cn: '臀大肌', en: 'Gluteus Maximus', role: '下肢发力引擎，支撑挺拔站姿与裤型质感', ex: '腿 · 45° 倒蹬机' },
+      quad: { cn: '股四头肌（大腿前侧）', en: 'Quadriceps', role: '大腿正面四头分明线条，全身最大增肌促睾肌群', ex: '腿 · 45° 倒蹬机 + 坐姿腿屈伸' },
+      hamstring: { cn: '腘绳肌（大腿后侧）', en: 'Hamstrings', role: '平衡大腿前后力量，保护膝关节稳定性', ex: '腿 · 坐姿/跪姿腿弯举' },
+      calf: { cn: '小腿三头肌', en: 'Calves / Gastrocnemius', role: '改善高瘦身材小腿过细问题，提升下肢匀称度', ex: '腿 · 坐姿提踵（可选）' }
+    };
+
+    const ATLAS_ANGLES = [
+      { key: 'front', deg: '0°', label: '正面' },
+      { key: 'right', deg: '90°', label: '右侧面' },
+      { key: 'back', deg: '180°', label: '背面' },
+      { key: 'left', deg: '270°', label: '左侧面' }
+    ];
+    let atlasAngleIdx = 0;
+    let selectedMuscleKey = 'pec_mid';
+
+    function getAtlasSVG(angleKey, activeKey) {
+      const mCls = id => `atlas-m${activeKey === id ? ' active' : ''}`;
+      if (angleKey === 'front') {
+        return `<svg viewBox="0 0 220 340">
+          <!-- Head & Neck -->
+          <polygon points="98,10 122,10 128,24 125,44 110,52 95,44 92,24" class="atlas-non"/>
+          <polygon points="100,50 120,50 123,64 97,64" class="atlas-non"/>
+          <!-- Traps -->
+          <polygon data-m="trap" points="97,60 72,74 88,78 100,66" class="${mCls('trap')}"/>
+          <polygon data-m="trap" points="123,60 148,74 132,78 120,66" class="${mCls('trap')}"/>
+          <!-- Upper Pecs -->
+          <polygon data-m="pec_upper" points="109,68 84,72 74,84 109,84" class="${mCls('pec_upper')}"/>
+          <polygon data-m="pec_upper" points="111,68 136,72 146,84 111,84" class="${mCls('pec_upper')}"/>
+          <!-- Mid/Lower Pecs -->
+          <polygon data-m="pec_mid" points="109,84 74,84 76,106 105,110 109,102" class="${mCls('pec_mid')}"/>
+          <polygon data-m="pec_mid" points="111,84 146,84 144,106 115,110 111,102" class="${mCls('pec_mid')}"/>
+          <!-- Front Delts -->
+          <polygon data-m="delt_front" points="72,74 58,82 61,100 76,94 80,80" class="${mCls('delt_front')}"/>
+          <polygon data-m="delt_front" points="148,74 162,82 159,100 144,94 140,80" class="${mCls('delt_front')}"/>
+          <!-- Side Delts -->
+          <polygon data-m="delt_side" points="58,82 48,96 54,112 63,102" class="${mCls('delt_side')}"/>
+          <polygon data-m="delt_side" points="162,82 172,96 166,112 157,102" class="${mCls('delt_side')}"/>
+          <!-- Biceps -->
+          <polygon data-m="bicep" points="54,112 68,102 70,138 56,144 48,128" class="${mCls('bicep')}"/>
+          <polygon data-m="bicep" points="166,112 152,102 150,138 164,144 172,128" class="${mCls('bicep')}"/>
+          <!-- Forearms -->
+          <polygon data-m="forearm" points="56,144 68,140 58,184 46,184 42,162" class="${mCls('forearm')}"/>
+          <polygon data-m="forearm" points="164,144 152,140 162,184 174,184 178,162" class="${mCls('forearm')}"/>
+          <polygon points="46,184 58,184 54,202 42,198" class="atlas-non"/>
+          <polygon points="162,184 174,184 178,198 166,202" class="atlas-non"/>
+          <!-- Obliques / Serratus -->
+          <polygon data-m="oblique" points="76,106 91,112 89,164 78,156" class="${mCls('oblique')}"/>
+          <polygon data-m="oblique" points="144,106 129,112 131,164 142,156" class="${mCls('oblique')}"/>
+          <!-- 6-Pack Abs -->
+          <polygon data-m="abs" points="93,111 109,111 109,126 93,126" class="${mCls('abs')}"/>
+          <polygon data-m="abs" points="111,111 127,111 127,126 111,126" class="${mCls('abs')}"/>
+          <polygon data-m="abs" points="93,128 109,128 109,143 94,143" class="${mCls('abs')}"/>
+          <polygon data-m="abs" points="111,128 127,128 126,143 111,143" class="${mCls('abs')}"/>
+          <polygon data-m="abs" points="95,145 109,145 109,164 97,162" class="${mCls('abs')}"/>
+          <polygon data-m="abs" points="111,145 125,145 123,162 111,164" class="${mCls('abs')}"/>
+          <!-- Pelvis -->
+          <polygon points="78,158 94,166 110,184 126,166 142,158 144,180 110,192 76,180" class="atlas-non"/>
+          <!-- Quads (3 heads each leg) -->
+          <polygon data-m="quad" points="76,180 90,186 84,244 70,236 69,204" class="${mCls('quad')}"/>
+          <polygon data-m="quad" points="90,186 105,191 101,248 84,244" class="${mCls('quad')}"/>
+          <polygon data-m="quad" points="105,191 110,192 106,246 101,248" class="${mCls('quad')}"/>
+          <polygon data-m="quad" points="144,180 130,186 136,244 150,236 151,204" class="${mCls('quad')}"/>
+          <polygon data-m="quad" points="130,186 115,191 119,248 136,244" class="${mCls('quad')}"/>
+          <polygon data-m="quad" points="115,191 110,192 114,246 119,248" class="${mCls('quad')}"/>
+          <!-- Knees -->
+          <polygon points="81,247 100,247 98,262 83,262" class="atlas-non"/>
+          <polygon points="120,247 139,247 137,262 122,262" class="atlas-non"/>
+          <!-- Calves -->
+          <polygon data-m="calf" points="80,264 98,264 94,316 82,316 74,286" class="${mCls('calf')}"/>
+          <polygon data-m="calf" points="122,264 140,264 146,286 138,316 126,316" class="${mCls('calf')}"/>
+          <polygon points="80,316 96,316 98,328 74,328" class="atlas-non"/>
+          <polygon points="124,316 140,316 146,328 122,328" class="atlas-non"/>
+        </svg>`;
+      }
+
+      if (angleKey === 'back') {
+        return `<svg viewBox="0 0 220 340">
+          <!-- Head & Neck -->
+          <polygon points="97,10 123,10 128,26 124,46 96,46 92,26" class="atlas-non"/>
+          <polygon points="98,46 122,46 125,62 95,62" class="atlas-non"/>
+          <!-- Traps -->
+          <polygon data-m="trap" points="95,60 72,74 110,78 148,74 125,60" class="${mCls('trap')}"/>
+          <!-- Mid-Back / Rhomboids -->
+          <polygon data-m="mid_back" points="86,78 110,78 110,124 92,120 82,98" class="${mCls('mid_back')}"/>
+          <polygon data-m="mid_back" points="134,78 110,78 110,124 128,120 138,98" class="${mCls('mid_back')}"/>
+          <!-- Rear Delts -->
+          <polygon data-m="delt_rear" points="72,74 54,84 58,106 82,98 86,78" class="${mCls('delt_rear')}"/>
+          <polygon data-m="delt_rear" points="148,74 166,84 162,106 138,98 134,78" class="${mCls('delt_rear')}"/>
+          <!-- Lats -->
+          <polygon data-m="lat" points="82,98 92,120 104,140 88,160 72,132 70,106" class="${mCls('lat')}"/>
+          <polygon data-m="lat" points="138,98 128,120 116,140 132,160 148,132 150,106" class="${mCls('lat')}"/>
+          <!-- Erectors -->
+          <polygon data-m="erector" points="92,124 110,124 110,164 88,162" class="${mCls('erector')}"/>
+          <polygon data-m="erector" points="128,124 110,124 110,164 132,162" class="${mCls('erector')}"/>
+          <!-- Triceps -->
+          <polygon data-m="tricep" points="54,106 70,106 68,144 54,148 46,128" class="${mCls('tricep')}"/>
+          <polygon data-m="tricep" points="166,106 150,106 152,144 166,148 174,128" class="${mCls('tricep')}"/>
+          <!-- Forearms -->
+          <polygon data-m="forearm" points="54,148 66,144 56,188 46,188 42,166" class="${mCls('forearm')}"/>
+          <polygon data-m="forearm" points="166,148 154,144 164,188 174,188 178,166" class="${mCls('forearm')}"/>
+          <polygon points="46,188 56,188 53,204 43,200" class="atlas-non"/>
+          <polygon points="164,188 174,188 177,200 167,204" class="atlas-non"/>
+          <!-- Glutes -->
+          <polygon data-m="glute" points="82,162 110,164 110,198 78,194 74,176" class="${mCls('glute')}"/>
+          <polygon data-m="glute" points="138,162 110,164 110,198 142,194 146,176" class="${mCls('glute')}"/>
+          <!-- Hamstrings -->
+          <polygon data-m="hamstring" points="77,194 94,198 88,254 74,248 72,216" class="${mCls('hamstring')}"/>
+          <polygon data-m="hamstring" points="94,198 108,198 102,254 88,254" class="${mCls('hamstring')}"/>
+          <polygon data-m="hamstring" points="143,194 126,198 132,254 146,248 148,216" class="${mCls('hamstring')}"/>
+          <polygon data-m="hamstring" points="126,198 112,198 118,254 132,254" class="${mCls('hamstring')}"/>
+          <!-- Calves -->
+          <polygon data-m="calf" points="76,256 100,256 96,294 88,318 80,318 72,286" class="${mCls('calf')}"/>
+          <polygon data-m="calf" points="120,256 144,256 148,286 140,318 132,318 124,294" class="${mCls('calf')}"/>
+          <polygon points="80,318 92,318 94,328 76,328" class="atlas-non"/>
+          <polygon points="128,318 140,318 144,328 126,328" class="atlas-non"/>
+        </svg>`;
+      }
+
+      // Side Profile (right = facing right, left = horizontally mirrored facing left)
+      const mirror = angleKey === 'left' ? 'transform="translate(220,0) scale(-1,1)"' : '';
+      return `<svg viewBox="0 0 220 340">
+        <g ${mirror}>
+          <!-- Head Side Profile -->
+          <polygon points="98,10 120,10 128,22 126,32 130,36 124,42 122,50 100,48 94,32" class="atlas-non"/>
+          <polygon points="98,48 118,50 116,66 94,64" class="atlas-non"/>
+          <!-- Traps -->
+          <polygon data-m="trap" points="94,58 84,74 102,74 106,62" class="${mCls('trap')}"/>
+          <!-- Chest Side -->
+          <polygon data-m="pec_upper" points="116,66 136,76 136,88 118,86" class="${mCls('pec_upper')}"/>
+          <polygon data-m="pec_mid" points="118,86 138,88 134,110 116,108" class="${mCls('pec_mid')}"/>
+          <!-- Abs & Oblique Side -->
+          <polygon data-m="abs" points="120,110 134,110 132,162 120,162" class="${mCls('abs')}"/>
+          <polygon data-m="oblique" points="102,110 120,110 120,162 98,158" class="${mCls('oblique')}"/>
+          <!-- Lat & Back Side -->
+          <polygon data-m="lat" points="84,96 102,98 100,152 84,140" class="${mCls('lat')}"/>
+          <!-- Deltoids (Front / Side / Rear clearly split!) -->
+          <polygon data-m="delt_front" points="112,72 124,78 122,102 112,102" class="${mCls('delt_front')}"/>
+          <polygon data-m="delt_side" points="98,72 112,72 112,106 98,106" class="${mCls('delt_side')}"/>
+          <polygon data-m="delt_rear" points="84,74 98,72 98,102 84,98" class="${mCls('delt_rear')}"/>
+          <!-- Bicep (front) & Tricep (back) -->
+          <polygon data-m="bicep" points="106,106 122,106 120,146 106,146" class="${mCls('bicep')}"/>
+          <polygon data-m="tricep" points="92,104 106,106 106,146 90,144" class="${mCls('tricep')}"/>
+          <!-- Forearm & Hand -->
+          <polygon data-m="forearm" points="98,146 118,146 122,190 106,190" class="${mCls('forearm')}"/>
+          <polygon points="106,190 122,190 124,206 110,208" class="atlas-non"/>
+          <!-- Glute Side -->
+          <polygon data-m="glute" points="84,158 104,160 104,200 78,192 76,174" class="${mCls('glute')}"/>
+          <!-- Quad (front thigh) & Hamstring (back thigh) -->
+          <polygon data-m="quad" points="104,162 132,166 130,248 106,248" class="${mCls('quad')}"/>
+          <polygon data-m="hamstring" points="82,194 106,198 106,248 84,248" class="${mCls('hamstring')}"/>
+          <!-- Knee -->
+          <polygon points="114,248 130,248 128,264 114,264" class="atlas-non"/>
+          <!-- Calf (back) & Shin (front) -->
+          <polygon points="108,264 124,264 122,318 110,318" class="atlas-non"/>
+          <polygon data-m="calf" points="88,252 110,256 110,318 98,318 84,284" class="${mCls('calf')}"/>
+          <polygon points="98,318 124,318 140,328 96,328" class="atlas-non"/>
+        </g>
+      </svg>`;
+    }
+
+    function renderAtlas() {
+      const ang = ATLAS_ANGLES[atlasAngleIdx];
+      document.getElementById('atlasViewTag').textContent = ang.label;
+      document.getElementById('atlasAngleLabel').textContent = `${ang.deg} · ${ang.label}`;
+      const wrap = document.getElementById('atlasSvgWrap');
+      wrap.innerHTML = getAtlasSVG(ang.key, selectedMuscleKey);
+
+      wrap.querySelectorAll('[data-m]').forEach(el => {
+        el.addEventListener('click', e => {
+          e.stopPropagation();
+          selectedMuscleKey = el.getAttribute('data-m');
+          renderAtlas();
+        });
+      });
+      renderMuscleInfo(selectedMuscleKey);
+    }
+
+    function renderMuscleInfo(key) {
+      const box = document.getElementById('muscleInfoBox');
+      const info = MUSCLE_DB[key];
+      if (!info) return;
+      box.innerHTML = `
+        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <strong style="font-size:16px;">${info.cn}</strong>
+          <span class="badge mono">${info.en}</span>
+        </div>
+        <p class="muted" style="margin:6px 0 8px;">${info.role}</p>
+        <div style="font-size:12px; font-weight:700;">对应薄肌课表：<span style="color:var(--accent-red);">${info.ex}</span></div>
+      `;
+    }
+
+    function rotateAtlas(delta) {
+      atlasAngleIdx = (atlasAngleIdx + delta + ATLAS_ANGLES.length) % ATLAS_ANGLES.length;
+      const wrap = document.getElementById('atlasSvgWrap');
+      wrap.style.transform = `perspective(600px) rotateY(${delta > 0 ? -18 : 18}deg)`;
+      setTimeout(() => {
+        renderAtlas();
+        wrap.style.transform = 'perspective(600px) rotateY(0deg)';
+      }, 90);
+    }
+
+    document.getElementById('atlasLeftBtn').addEventListener('click', () => rotateAtlas(-1));
+    document.getElementById('atlasRightBtn').addEventListener('click', () => rotateAtlas(1));
+
+    // Touch & Mouse horizontal drag to rotate body left/right
+    (function initAtlasDrag() {
+      const stage = document.getElementById('atlasStage');
+      let startX = null;
+      const onStart = x => { startX = x; };
+      const onEnd = x => {
+        if (startX === null) return;
+        const dx = x - startX;
+        startX = null;
+        if (Math.abs(dx) > 36) {
+          rotateAtlas(dx > 0 ? -1 : 1);
+        }
+      };
+      stage.addEventListener('mousedown', e => onStart(e.clientX));
+      window.addEventListener('mouseup', e => onEnd(e.clientX));
+      stage.addEventListener('touchstart', e => { if (e.touches[0]) onStart(e.touches[0].clientX); }, { passive: true });
+      stage.addEventListener('touchend', e => { if (e.changedTouches[0]) onEnd(e.changedTouches[0].clientX); }, { passive: true });
+    })();
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
