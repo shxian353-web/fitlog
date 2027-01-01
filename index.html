@@ -116,10 +116,15 @@
       letter-spacing: 0.12em;
     }
 
-    .brand-sub {
-      font-size: 11px;
-      color: var(--fg-header-muted);
-      letter-spacing: 0.04em;
+    .brand-ver {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.18);
     }
 
     .header-actions {
@@ -355,6 +360,40 @@
       justify-content: space-between;
       gap: 8px;
       font-size: 12px;
+    }
+
+    /* ==================== Body Measurements Row ==================== */
+    .measure-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .measure-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-top: 6px;
+    }
+    @media (max-width: 440px) {
+      .measure-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .measure-grid .btn {
+        grid-column: span 2;
+      }
+    }
+    .measure-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--fg-muted);
+      margin-bottom: 4px;
+    }
+    .measure-field input {
+      text-align: center;
+      font-weight: 700;
+      padding: 7px 8px;
     }
 
     /* ==================== Habit Pills ==================== */
@@ -763,7 +802,7 @@
       flex-shrink: 0;
     }
 
-    /* ==================== Bottom Navigation ==================== */
+    /* ==================== Bottom Navigation (WeChat Style) ==================== */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -773,40 +812,43 @@
       background: var(--bg-card);
       border-top: 1px solid var(--border);
       padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.04);
     }
     .nav-inner {
       max-width: 860px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
+      height: 56px;
     }
     .nav-btn {
       background: transparent;
       border: none;
       color: var(--fg-muted);
-      padding: 10px 4px 9px;
+      padding: 6px 4px 5px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 3px;
-      font-size: 11px;
-      font-weight: 600;
+      font-size: 10.5px;
+      font-weight: 500;
       cursor: pointer;
-      transition: color 0.15s;
+      transition: color 0.15s, transform 0.1s;
     }
+    .nav-btn:active { transform: scale(0.94); }
     .nav-btn.active {
       color: var(--fg-primary);
+      font-weight: 700;
     }
-    .nav-dot {
-      width: 18px;
-      height: 3px;
-      border-radius: 99px;
-      background: transparent;
-      margin-bottom: 2px;
+    .nav-icon {
+      width: 22px;
+      height: 22px;
+      display: block;
     }
-    .nav-btn.active .nav-dot {
-      background: var(--fg-primary);
-    }
+    .nav-btn .icon-solid { display: none; }
+    .nav-btn.active .icon-outline { display: none; }
+    .nav-btn.active .icon-solid { display: block; }
 
     /* ==================== Modal ==================== */
     .modal-backdrop {
@@ -872,7 +914,7 @@
     <div class="header-inner">
       <div class="brand">
         <span class="brand-title">FITLOG</span>
-        <span class="brand-sub">183CM · 薄肌训练志</span>
+        <span id="appVersionBadge" class="brand-ver mono">V2.0</span>
       </div>
       <div class="header-actions">
         <button id="themeToggle" class="icon-pill" title="切换黑白灰层次/纯黑暗夜">深浅切换</button>
@@ -908,6 +950,25 @@
         </div>
 
         <div id="weightResultBox" class="weight-result" style="display:none;"></div>
+
+        <!-- Body Measurements (Waist / Arm) -->
+        <div class="measure-box">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:12px; font-weight:700;">维度记录（可选，建议每周量 1 次）</span>
+            <span id="measureLatestHint" class="muted mono"></span>
+          </div>
+          <div class="measure-grid">
+            <div class="measure-field">
+              <label>腰围 / 肚子 (cm)</label>
+              <input type="number" step="0.1" id="waistInput" placeholder="如 78.5" class="mono" />
+            </div>
+            <div class="measure-field">
+              <label>臂围 (cm)</label>
+              <input type="number" step="0.1" id="armInput" placeholder="如 34.0" class="mono" />
+            </div>
+            <button type="button" id="saveMeasureBtn" class="btn btn-secondary">记录围度</button>
+          </div>
+        </div>
 
         <!-- Morning Thin-Muscle Micro Habits -->
         <div class="habit-row">
@@ -1003,6 +1064,18 @@
       </div>
 
       <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">围度变化趋势（肚子 / 臂围）</h2>
+          <div class="seg-group" style="width:160px;">
+            <button type="button" class="seg-btn active" data-mchart="waist">腰围(肚子)</button>
+            <button type="button" class="seg-btn" data-mchart="arm">臂围</button>
+          </div>
+        </div>
+        <div class="cal-stats" id="measureTrendStats"></div>
+        <div id="measureChartWrap" class="chart-wrap"></div>
+      </div>
+
+      <div class="card">
         <div class="card-header" style="flex-wrap:wrap;">
           <h2 class="card-title">单器械力量进步曲线</h2>
           <select id="strengthExSelect" style="width:auto; min-width:170px;"></select>
@@ -1072,20 +1145,57 @@
     </div>
   </div>
 
-  <!-- Bottom Nav -->
+  <!-- Bottom Nav (WeChat Style) -->
   <nav class="bottom-nav">
     <div class="nav-inner">
       <button type="button" class="nav-btn active" data-view="today">
-        <span class="nav-dot"></span><span>今日训练</span>
+        <svg class="nav-icon icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/>
+        </svg>
+        <svg class="nav-icon icon-solid" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="2" y="8.5" width="3" height="7" rx="1.2"/>
+          <rect x="5.5" y="6" width="3.5" height="12" rx="1.4"/>
+          <rect x="9" y="10.5" width="6" height="3"/>
+          <rect x="15" y="6" width="3.5" height="12" rx="1.4"/>
+          <rect x="19" y="8.5" width="3" height="7" rx="1.2"/>
+        </svg>
+        <span>训练</span>
       </button>
       <button type="button" class="nav-btn" data-view="calendar">
-        <span class="nav-dot"></span><span>月历复盘</span>
+        <svg class="nav-icon icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/>
+          <path d="M8 2.5v3.5M16 2.5v3.5M3 9.5h18"/>
+        </svg>
+        <svg class="nav-icon icon-solid" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1.5A2.5 2.5 0 0 1 22 6.5v13A2.5 2.5 0 0 1 19.5 22h-15A2.5 2.5 0 0 1 2 19.5v-13A2.5 2.5 0 0 1 4.5 4H6V3a1 1 0 0 1 1-1zm-2.5 8v9.5c0 .28.22.5.5.5h14a.5.5 0 0 0 .5-.5V10h-15z"/>
+        </svg>
+        <span>月历</span>
       </button>
       <button type="button" class="nav-btn" data-view="trends">
-        <span class="nav-dot"></span><span>数据趋势</span>
+        <svg class="nav-icon icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 19.5h18M4.5 15l5-5 4 3.5 6-7"/>
+          <path d="M16 6.5h3.5V10"/>
+        </svg>
+        <svg class="nav-icon icon-solid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 19.5h18M4.5 15l5-5 4 3.5 6-7"/>
+          <path d="M16 6.5h3.5V10"/>
+        </svg>
+        <span>趋势</span>
       </button>
       <button type="button" class="nav-btn" data-view="manage">
-        <span class="nav-dot"></span><span>动作管理</span>
+        <svg class="nav-icon icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+          <circle cx="9" cy="6" r="2" fill="var(--bg-card)"/>
+          <circle cx="15" cy="12" r="2" fill="var(--bg-card)"/>
+          <circle cx="10" cy="18" r="2" fill="var(--bg-card)"/>
+        </svg>
+        <svg class="nav-icon icon-solid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+          <circle cx="9" cy="6" r="2.6" fill="currentColor"/>
+          <circle cx="15" cy="12" r="2.6" fill="currentColor"/>
+          <circle cx="10" cy="18" r="2.6" fill="currentColor"/>
+        </svg>
+        <span>管理</span>
       </button>
     </div>
   </nav>
@@ -1584,7 +1694,9 @@
     }
 
     /* ==================== Default Data & State ==================== */
+    const APP_VERSION = 'V2.0';
     const STORAGE_KEY = 'fitlog_v1_state';
+    const TIMER_STORAGE_KEY = 'fitlog_v2_timers';
 
     const DEFAULT_EXERCISES = {
       day1: [
@@ -1647,15 +1759,68 @@
     let calMonth = new Date().getMonth(); // 0-indexed
     let selectedCalDate = currentDate;
     let weightChartMode = 'net';
+    let measureChartMode = 'waist';
     let manageDay = 'day1';
 
-    // Timers
+    // Wall-Clock Persistent Timers (Survives phone lock / background / app reload)
     let sessionInterval = null;
-    let sessionRunning = false;
-    let sessionElapsedSec = 0;
-
     let restInterval = null;
-    let restRemainingSec = 0;
+
+    function loadTimerState() {
+      try {
+        const raw = localStorage.getItem(TIMER_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        session: { running: false, date: todayStr(), baseSec: 0, startedAt: 0 },
+        restEndAt: 0
+      };
+    }
+
+    let timerState = loadTimerState();
+
+    function saveTimerState() {
+      try {
+        localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify(timerState));
+      } catch (e) {}
+    }
+
+    function getCurrentSessionSec() {
+      const s = timerState.session;
+      if (s.date !== currentDate) {
+        return ensureLog(currentDate).durationSec || 0;
+      }
+      if (s.running && s.startedAt > 0) {
+        return s.baseSec + Math.max(0, Math.floor((Date.now() - s.startedAt) / 1000));
+      }
+      return ensureLog(currentDate).durationSec || s.baseSec || 0;
+    }
+
+    function syncSessionTimerUI() {
+      const s = timerState.session;
+      const isActiveForDate = s.running && s.date === currentDate;
+      const sec = getCurrentSessionSec();
+      document.getElementById('sessionTimerText').textContent = formatHMS(sec);
+      document.getElementById('startPauseBtn').textContent = isActiveForDate ? '暂停计时' : (sec > 0 ? '继续计时' : '开始计时');
+      document.getElementById('liveDot').style.display = isActiveForDate ? 'inline-block' : 'none';
+      if (isActiveForDate) {
+        ensureLog(currentDate).durationSec = sec;
+      }
+    }
+
+    function ensureSessionTicker() {
+      clearInterval(sessionInterval);
+      if (timerState.session.running) {
+        sessionInterval = setInterval(() => {
+          syncSessionTimerUI();
+          const sec = getCurrentSessionSec();
+          if (sec % 10 === 0) {
+            ensureLog(timerState.session.date).durationSec = sec;
+            saveState();
+          }
+        }, 1000);
+      }
+    }
 
     let storageBlockedWarned = false;
     function saveState() {
@@ -1684,6 +1849,7 @@
       if (!state.logs[date]) {
         state.logs[date] = {
           weight: null, // { raw, mode, offset, net }
+          measurements: null, // { waist, arm }
           habits: { preCarb: false, protein: false, abs: false },
           dayType: getRecommendedDay(date),
           durationSec: 0,
@@ -1739,29 +1905,42 @@
     }
 
     function startRestTimer(seconds) {
-      clearInterval(restInterval);
-      restRemainingSec = seconds;
-      const bar = document.getElementById('restBar');
-      bar.classList.add('visible');
-      updateRestDisplay();
-      restInterval = setInterval(() => {
-        restRemainingSec--;
-        if (restRemainingSec <= 0) {
-          clearInterval(restInterval);
-          bar.classList.remove('visible');
-          playBeep();
-          showToast('组间休息结束，准备下一组！');
-        } else {
-          updateRestDisplay();
-        }
-      }, 1000);
+      timerState.restEndAt = Date.now() + seconds * 1000;
+      saveTimerState();
+      syncRestTimerUI(false);
+      ensureRestTicker();
     }
 
-    function updateRestDisplay() {
-      const m = Math.floor(restRemainingSec / 60);
-      const s = restRemainingSec % 60;
-      document.getElementById('restCountdownText').textContent =
-        `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    function syncRestTimerUI(triggerAlertIfExpired = true) {
+      const bar = document.getElementById('restBar');
+      if (!timerState.restEndAt) {
+        bar.classList.remove('visible');
+        return;
+      }
+      const rem = Math.ceil((timerState.restEndAt - Date.now()) / 1000);
+      if (rem <= 0) {
+        timerState.restEndAt = 0;
+        saveTimerState();
+        clearInterval(restInterval);
+        bar.classList.remove('visible');
+        if (triggerAlertIfExpired) {
+          playBeep();
+          showToast('组间休息结束，准备下一组！');
+        }
+      } else {
+        bar.classList.add('visible');
+        const m = Math.floor(rem / 60);
+        const s = rem % 60;
+        document.getElementById('restCountdownText').textContent =
+          `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+    }
+
+    function ensureRestTicker() {
+      clearInterval(restInterval);
+      if (timerState.restEndAt > Date.now()) {
+        restInterval = setInterval(() => syncRestTimerUI(true), 500);
+      }
     }
 
     /* ==================== Render: Today View ==================== */
@@ -1783,6 +1962,11 @@
       });
       renderWeightResult(log.weight);
 
+      // Body Measurements
+      document.getElementById('waistInput').value = log.measurements?.waist ?? '';
+      document.getElementById('armInput').value = log.measurements?.arm ?? '';
+      renderLatestMeasureHint();
+
       // Habits
       document.querySelectorAll('.habit-pill').forEach(pill => {
         const key = pill.dataset.habit;
@@ -1798,13 +1982,27 @@
         btn.classList.toggle('active', btn.dataset.day === currentDayType);
       });
 
-      // Session Timer
-      if (!sessionRunning) {
-        sessionElapsedSec = log.durationSec || 0;
-        document.getElementById('sessionTimerText').textContent = formatHMS(sessionElapsedSec);
-      }
+      // Session Timer (timestamp-synced)
+      syncSessionTimerUI();
 
       renderExerciseCards();
+    }
+
+    function renderLatestMeasureHint() {
+      const dates = Object.keys(state.logs)
+        .filter(d => state.logs[d].measurements && (state.logs[d].measurements.waist || state.logs[d].measurements.arm))
+        .sort();
+      const el = document.getElementById('measureLatestHint');
+      if (!dates.length) {
+        el.textContent = '暂无历史';
+        return;
+      }
+      const lastDate = dates[dates.length - 1];
+      const m = state.logs[lastDate].measurements;
+      const parts = [];
+      if (m.waist) parts.push(`腰 ${m.waist}`);
+      if (m.arm) parts.push(`臂 ${m.arm}`);
+      el.textContent = `上次(${lastDate.slice(5)}) ${parts.join(' · ')} cm`;
     }
 
     function renderWeightResult(w) {
@@ -2100,6 +2298,10 @@
       const wText = log.weight
         ? `${log.weight.mode === 'nude' ? '洗完澡称' : '穿衣称'} ${log.weight.raw.toFixed(1)} kg（净重 ${log.weight.net.toFixed(1)} kg）`
         : '未记录体重';
+      const mParts = [];
+      if (log.measurements?.waist) mParts.push(`腰围 ${log.measurements.waist} cm`);
+      if (log.measurements?.arm) mParts.push(`臂围 ${log.measurements.arm} cm`);
+      const mText = mParts.length ? ` ｜ ${mParts.join(' · ')}` : '';
       const mins = Math.round((log.durationSec || 0) / 60);
 
       const allExMap = {};
@@ -2122,7 +2324,7 @@
         <div class="card-header">
           <div>
             <h3 class="card-title mono">${dateStr} · ${DAY_FULL[log.dayType] || ''}</h3>
-            <div class="muted" style="margin-top:2px;">时长：${mins} 分钟 ｜ ${wText}</div>
+            <div class="muted" style="margin-top:2px;">时长：${mins} 分钟 ｜ ${wText}${mText}</div>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" onclick="jumpToDate('${dateStr}')">编辑当天</button>
         </div>
@@ -2138,7 +2340,39 @@
     /* ==================== Render: Trends View ==================== */
     function renderTrends() {
       renderWeightChart();
+      renderMeasureChart();
       renderStrengthSelectAndChart();
+    }
+
+    function renderMeasureChart() {
+      const key = measureChartMode; // 'waist' or 'arm'
+      const label = key === 'waist' ? '腰围' : '臂围';
+      const points = Object.keys(state.logs)
+        .filter(d => state.logs[d].measurements && Number(state.logs[d].measurements[key]) > 0)
+        .sort()
+        .map(d => ({ date: d, val: Number(state.logs[d].measurements[key]) }));
+
+      const statsEl = document.getElementById('measureTrendStats');
+      const wrap = document.getElementById('measureChartWrap');
+
+      if (!points.length) {
+        statsEl.innerHTML = `
+          <div class="stat-box"><div class="muted">最新${label}</div><div class="stat-val mono">--</div></div>
+          <div class="stat-box"><div class="muted">累计变化</div><div class="stat-val mono">--</div></div>
+          <div class="stat-box"><div class="muted">测量次数</div><div class="stat-val mono">0</div></div>
+        `;
+        wrap.innerHTML = `<p class="muted" style="text-align:center; padding:26px 0;">在「训练」页记录${label}（cm）后，这里将自动绘制变化曲线。</p>`;
+        return;
+      }
+
+      const latest = points[points.length - 1].val;
+      const diff = latest - points[0].val;
+      statsEl.innerHTML = `
+        <div class="stat-box"><div class="muted">最新${label}</div><div class="stat-val mono">${latest.toFixed(1)} cm</div></div>
+        <div class="stat-box"><div class="muted">累计变化</div><div class="stat-val mono">${diff >= 0 ? '+' : ''}${diff.toFixed(1)} cm</div></div>
+        <div class="stat-box"><div class="muted">测量次数</div><div class="stat-val mono">${points.length} 次</div></div>
+      `;
+      wrap.innerHTML = buildLineChartSVG(points, 'cm');
     }
 
     function renderWeightChart() {
@@ -2383,6 +2617,24 @@
       showToast(`已记录：净重 ${net.toFixed(1)} kg`);
     });
 
+    // Save Body Measurements (Waist & Arm)
+    document.getElementById('saveMeasureBtn').addEventListener('click', () => {
+      const wVal = parseFloat(document.getElementById('waistInput').value);
+      const aVal = parseFloat(document.getElementById('armInput').value);
+      if (isNaN(wVal) && isNaN(aVal)) {
+        showToast('请至少输入腰围或臂围数值');
+        return;
+      }
+      const log = ensureLog(currentDate);
+      log.measurements = {
+        waist: isNaN(wVal) ? (log.measurements?.waist ?? null) : Number(wVal.toFixed(1)),
+        arm: isNaN(aVal) ? (log.measurements?.arm ?? null) : Number(aVal.toFixed(1))
+      };
+      saveState();
+      renderLatestMeasureHint();
+      showToast('围度已保存');
+    });
+
     // Habits
     document.querySelectorAll('.habit-pill').forEach(pill => {
       pill.addEventListener('click', () => {
@@ -2405,56 +2657,68 @@
       });
     });
 
-    // Session Timer controls
+    // Session Timer controls (Wall-Clock Persistent)
     document.getElementById('startPauseBtn').addEventListener('click', () => {
-      const btn = document.getElementById('startPauseBtn');
-      const dot = document.getElementById('liveDot');
-      if (sessionRunning) {
-        clearInterval(sessionInterval);
-        sessionRunning = false;
-        btn.textContent = '继续计时';
-        dot.style.display = 'none';
-        ensureLog(currentDate).durationSec = sessionElapsedSec;
+      const s = timerState.session;
+      if (s.running && s.date === currentDate) {
+        const finalSec = getCurrentSessionSec();
+        s.running = false;
+        s.baseSec = finalSec;
+        s.startedAt = 0;
+        ensureLog(currentDate).durationSec = finalSec;
+        saveTimerState();
         saveState();
+        clearInterval(sessionInterval);
+        syncSessionTimerUI();
       } else {
-        sessionRunning = true;
-        btn.textContent = '暂停计时';
-        dot.style.display = 'inline-block';
-        sessionInterval = setInterval(() => {
-          sessionElapsedSec++;
-          document.getElementById('sessionTimerText').textContent = formatHMS(sessionElapsedSec);
-          if (sessionElapsedSec % 10 === 0) {
-            ensureLog(currentDate).durationSec = sessionElapsedSec;
-            saveState();
-          }
-        }, 1000);
+        // If another date had a running timer, finalize it first
+        if (s.running && s.date !== currentDate) {
+          const otherSec = s.baseSec + Math.max(0, Math.floor((Date.now() - s.startedAt) / 1000));
+          ensureLog(s.date).durationSec = otherSec;
+        }
+        s.date = currentDate;
+        s.baseSec = ensureLog(currentDate).durationSec || 0;
+        s.startedAt = Date.now();
+        s.running = true;
+        saveTimerState();
+        saveState();
+        syncSessionTimerUI();
+        ensureSessionTicker();
       }
     });
 
     document.getElementById('manualDurBtn').addEventListener('click', () => {
-      const curMin = Math.round(sessionElapsedSec / 60);
+      const curMin = Math.round(getCurrentSessionSec() / 60);
       const ans = prompt('手动输入本次训练总时长（分钟）：', String(curMin || 50));
       if (ans === null) return;
       const mins = parseInt(ans, 10);
       if (!isNaN(mins) && mins >= 0 && mins <= 300) {
-        sessionElapsedSec = mins * 60;
-        document.getElementById('sessionTimerText').textContent = formatHMS(sessionElapsedSec);
-        ensureLog(currentDate).durationSec = sessionElapsedSec;
+        const sec = mins * 60;
+        if (timerState.session.date === currentDate) {
+          timerState.session.baseSec = sec;
+          if (timerState.session.running) timerState.session.startedAt = Date.now();
+          saveTimerState();
+        }
+        ensureLog(currentDate).durationSec = sec;
         saveState();
+        syncSessionTimerUI();
         showToast(`已设置时长：${mins} 分钟`);
       }
     });
 
     document.getElementById('finishWorkoutBtn').addEventListener('click', () => {
-      if (sessionRunning) {
+      const finalSec = getCurrentSessionSec();
+      if (timerState.session.running && timerState.session.date === currentDate) {
+        timerState.session.running = false;
+        timerState.session.baseSec = finalSec;
+        timerState.session.startedAt = 0;
+        saveTimerState();
         clearInterval(sessionInterval);
-        sessionRunning = false;
-        document.getElementById('startPauseBtn').textContent = '开始计时';
-        document.getElementById('liveDot').style.display = 'none';
       }
       const log = ensureLog(currentDate);
-      log.durationSec = sessionElapsedSec;
+      log.durationSec = finalSec;
       saveState();
+      syncSessionTimerUI();
 
       let totalSets = 0, totalVol = 0, doneExCount = 0;
       const list = state.exercises[log.dayType] || [];
@@ -2469,11 +2733,11 @@
 
       document.getElementById('summaryContent').innerHTML = `
         <div class="cal-stats" style="margin-top:6px;">
-          <div class="stat-box"><div class="muted">训练时长</div><div class="stat-val mono">${Math.round(sessionElapsedSec / 60)}m</div></div>
+          <div class="stat-box"><div class="muted">训练时长</div><div class="stat-val mono">${Math.round(finalSec / 60)}m</div></div>
           <div class="stat-box"><div class="muted">完成组数</div><div class="stat-val mono">${totalSets} 组</div></div>
           <div class="stat-box"><div class="muted">总举起容量</div><div class="stat-val mono">${Math.round(totalVol)} kg</div></div>
         </div>
-        <p class="muted" style="margin:8px 0 0;">本次完成了 ${doneExCount} 个动作，记录已自动同步至「月历复盘」与「数据趋势」。记得练后补充优质蛋白和碳水！</p>
+        <p class="muted" style="margin:8px 0 0;">本次完成了 ${doneExCount} 个动作，记录已自动同步至「月历」与「趋势」。记得练后补充优质蛋白和碳水！</p>
       `;
       document.getElementById('summaryModal').classList.add('open');
     });
@@ -2482,19 +2746,38 @@
       document.getElementById('summaryModal').classList.remove('open');
     });
 
-    // Rest bar buttons
+    // Rest bar buttons (Timestamp-based)
     document.getElementById('restMinusBtn').addEventListener('click', () => {
-      restRemainingSec = Math.max(5, restRemainingSec - 15);
-      updateRestDisplay();
+      if (!timerState.restEndAt) return;
+      timerState.restEndAt = Math.max(Date.now() + 5000, timerState.restEndAt - 15000);
+      saveTimerState();
+      syncRestTimerUI(false);
     });
     document.getElementById('restPlusBtn').addEventListener('click', () => {
-      restRemainingSec += 15;
-      updateRestDisplay();
+      if (!timerState.restEndAt) return;
+      timerState.restEndAt += 15000;
+      saveTimerState();
+      syncRestTimerUI(false);
     });
     document.getElementById('restSkipBtn').addEventListener('click', () => {
+      timerState.restEndAt = 0;
+      saveTimerState();
       clearInterval(restInterval);
       document.getElementById('restBar').classList.remove('visible');
     });
+
+    // Immediately resync timers when returning from background / lock screen
+    function handleAppResume() {
+      syncSessionTimerUI();
+      ensureSessionTicker();
+      syncRestTimerUI(true);
+      ensureRestTicker();
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) handleAppResume();
+    });
+    window.addEventListener('focus', handleAppResume);
+    window.addEventListener('pageshow', handleAppResume);
 
     // Calendar nav
     document.getElementById('prevMonthBtn').addEventListener('click', () => {
@@ -2521,6 +2804,13 @@
         weightChartMode = btn.dataset.wchart;
         document.querySelectorAll('[data-wchart]').forEach(b => b.classList.toggle('active', b === btn));
         renderWeightChart();
+      });
+    });
+    document.querySelectorAll('[data-mchart]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        measureChartMode = btn.dataset.mchart;
+        document.querySelectorAll('[data-mchart]').forEach(b => b.classList.toggle('active', b === btn));
+        renderMeasureChart();
       });
     });
     document.getElementById('strengthExSelect').addEventListener('change', renderStrengthSelectAndChart);
@@ -2649,20 +2939,22 @@
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       const allExMap = {};
       Object.values(state.exercises).flat().forEach(ex => allExMap[ex.id] = ex.name);
-      const rows = [['日期', '训练日', '时长(分)', '称重模式', '原始体重(kg)', '折算净重(kg)', '动作', '组次详情']];
+      const rows = [['日期', '训练日', '时长(分)', '称重模式', '原始体重(kg)', '折算净重(kg)', '腰围(cm)', '臂围(cm)', '动作', '组次详情']];
       Object.keys(state.logs).sort().forEach(d => {
         const l = state.logs[d];
         const wMode = l.weight ? (l.weight.mode === 'nude' ? '洗完澡称' : '穿衣称') : '';
         const wRaw = l.weight ? l.weight.raw : '';
         const wNet = l.weight ? l.weight.net : '';
+        const waist = l.measurements?.waist ?? '';
+        const arm = l.measurements?.arm ?? '';
         const mins = Math.round((l.durationSec || 0) / 60);
         const entries = Object.entries(l.records || {}).filter(([, sets]) => sets.some(s => s.done));
         if (!entries.length) {
-          rows.push([d, DAY_FULL[l.dayType] || '', mins, wMode, wRaw, wNet, '', '']);
+          rows.push([d, DAY_FULL[l.dayType] || '', mins, wMode, wRaw, wNet, waist, arm, '', '']);
         } else {
           entries.forEach(([exId, sets]) => {
             const detail = sets.filter(s => s.done).map(s => `${s.weight || 0}kg*${s.reps || 0}`).join(' | ');
-            rows.push([d, DAY_FULL[l.dayType] || '', mins, wMode, wRaw, wNet, allExMap[exId] || exId, detail]);
+            rows.push([d, DAY_FULL[l.dayType] || '', mins, wMode, wRaw, wNet, waist, arm, allExMap[exId] || exId, detail]);
           });
         }
       });
@@ -2689,8 +2981,10 @@
     }
 
     // Init
+    document.getElementById('appVersionBadge').textContent = APP_VERSION;
     applyTheme();
     renderToday();
+    handleAppResume();
   </script>
 </body>
 </html>

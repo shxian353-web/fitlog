@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fitlog-cache-v3';
+const CACHE_NAME = 'fitlog-cache-v4';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', event => {
