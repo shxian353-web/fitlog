@@ -529,37 +529,42 @@
       cursor: pointer;
     }
 
-    /* ==================== Realistic Exercise Card Placard ==================== */
+    /* ==================== Realistic Exercise Card Placard (Exact 2:3 Full-Body Alignment) ==================== */
     .ex-real-placard {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: auto 1fr;
       align-items: center;
+      justify-content: center;
       width: 100%;
-      height: 158px;
-      gap: 4px;
+      gap: 8px;
+      padding: 2px 4px;
     }
     .ex-real-body {
       position: relative;
-      width: 100%;
-      height: 154px;
+      height: 174px;
+      width: 116px;
+      aspect-ratio: 2 / 3;
       overflow: hidden;
       border-radius: 8px;
       background: #141417;
+      margin: 0 auto;
+      flex-shrink: 0;
     }
     .ex-real-body img {
       position: absolute;
-      left: 0;
-      width: 100%;
-      height: auto;
-      border-radius: 0;
-      object-fit: cover;
+      inset: 0;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 0 !important;
+      object-fit: fill !important;
+      display: block;
       pointer-events: none;
     }
     .ex-real-body svg {
       position: absolute;
-      left: 0;
-      width: 100%;
-      height: auto;
+      inset: 0;
+      width: 100% !important;
+      height: 100% !important;
       display: block;
       pointer-events: none;
     }
@@ -567,24 +572,26 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      height: 154px;
+      height: 168px;
       border-left: 1px dashed #27272A;
-      padding-left: 4px;
+      padding-left: 6px;
+      min-width: 0;
     }
     .ex-real-machine svg {
       width: 100%;
-      height: 136px;
+      max-width: 104px;
+      height: 146px !important;
     }
     .ex-muscle-pri {
-      fill: rgba(220, 38, 38, 0.56);
+      fill: rgba(220, 38, 38, 0.58);
       stroke: #EF4444;
-      stroke-width: 1.3;
-      filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.9));
+      stroke-width: 1.4;
+      filter: drop-shadow(0 0 5px rgba(239, 68, 68, 0.95));
     }
     .ex-muscle-sec {
       fill: rgba(239, 68, 68, 0.28);
       stroke: rgba(248, 113, 113, 0.65);
-      stroke-width: 0.9;
+      stroke-width: 1;
     }
 
     /* ==================== Habit Pills ==================== */
@@ -1217,7 +1224,7 @@
     <div class="header-inner">
       <div class="brand">
         <span class="brand-title">FITLOG</span>
-        <span id="appVersionBadge" class="brand-ver mono">V3.0</span>
+        <span id="appVersionBadge" class="brand-ver mono">V3.1</span>
       </div>
       <div class="header-actions">
         <button id="themeToggle" class="icon-pill" title="切换黑白灰层次/纯黑暗夜">深浅切换</button>
@@ -1414,14 +1421,22 @@
         </div>
       </div>
 
-      <!-- Subpage A: Trends -->
+      <!-- Subpage A: Trends (Horizontal 3-Tab Switcher) -->
       <div id="discoverTrends" style="display:none;">
         <div class="subpage-bar">
           <button type="button" class="back-btn" id="backFromTrendsBtn">‹ 返回发现</button>
           <span class="muted" style="font-weight:600;">数据趋势</span>
         </div>
 
-        <div class="card">
+        <div class="card" style="padding:10px;">
+          <div class="seg-group cols-3" id="trendTabGroup">
+            <button type="button" class="seg-btn active" data-ttab="weight">体重</button>
+            <button type="button" class="seg-btn" data-ttab="measure">维度</button>
+            <button type="button" class="seg-btn" data-ttab="strength">器械</button>
+          </div>
+        </div>
+
+        <div id="trendPanelWeight" class="card">
           <div class="card-header">
             <h2 class="card-title">体重变化趋势</h2>
             <div class="seg-group" style="width:170px;">
@@ -1434,7 +1449,7 @@
           <p class="muted" style="margin:6px 0 0;">薄肌干净增肌目标：每月净重稳步增长 0.5 ~ 1.0 kg，同时力量重量持续上升。</p>
         </div>
 
-        <div class="card">
+        <div id="trendPanelMeasure" class="card" style="display:none;">
           <div class="card-header">
             <h2 class="card-title">围度变化趋势（肚子 / 臂围）</h2>
             <div class="seg-group" style="width:160px;">
@@ -1446,7 +1461,7 @@
           <div id="measureChartWrap" class="chart-wrap"></div>
         </div>
 
-        <div class="card">
+        <div id="trendPanelStrength" class="card" style="display:none;">
           <div class="card-header" style="flex-wrap:wrap;">
             <h2 class="card-title">单器械力量进步曲线</h2>
             <select id="strengthExSelect" style="width:auto; min-width:170px;"></select>
@@ -1956,8 +1971,6 @@
       const cfg = configs[key] || configs.flat_press;
       const imgSrc = cfg.view === 'back' ? BUILTIN_ATLAS.back : BUILTIN_ATLAS.front;
       const pathMap = MUSCLE_PATHS[cfg.view];
-      // Crop framing on 200x300 body: upper shows shoulders/torso, lower shows hips/legs
-      const topStyle = cfg.crop === 'lower' ? 'top:-78%;' : 'top:-22%;';
 
       let highlightPaths = '';
       (cfg.secondary || []).forEach(m => {
@@ -1970,8 +1983,8 @@
       return `
         <div class="ex-real-placard">
           <div class="ex-real-body">
-            <img src="${imgSrc}" style="${topStyle}" alt="目标肌群" />
-            <svg viewBox="0 0 200 300" style="${topStyle}">${highlightPaths}</svg>
+            <img src="${imgSrc}" alt="目标肌群" />
+            <svg viewBox="0 0 200 300">${highlightPaths}</svg>
           </div>
           <div class="ex-real-machine">${renderMiniMachine(key)}</div>
         </div>
@@ -1979,7 +1992,7 @@
     }
 
     /* ==================== Default Data & State ==================== */
-    const APP_VERSION = 'V3.0';
+    const APP_VERSION = 'V3.1';
     const STORAGE_KEY = 'fitlog_v1_state';
     const TIMER_STORAGE_KEY = 'fitlog_v2_timers';
     const BUILTIN_ATLAS = {
@@ -3272,7 +3285,22 @@
       renderCalendar();
     });
 
-    // Trends switches
+    // Trends switches (Horizontal 3-Tab: weight / measure / strength)
+    let activeTrendTab = 'weight';
+    function switchTrendTab(tab) {
+      activeTrendTab = tab;
+      document.querySelectorAll('#trendTabGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.ttab === tab));
+      document.getElementById('trendPanelWeight').style.display = tab === 'weight' ? 'block' : 'none';
+      document.getElementById('trendPanelMeasure').style.display = tab === 'measure' ? 'block' : 'none';
+      document.getElementById('trendPanelStrength').style.display = tab === 'strength' ? 'block' : 'none';
+      if (tab === 'weight') renderWeightChart();
+      if (tab === 'measure') renderMeasureChart();
+      if (tab === 'strength') renderStrengthSelectAndChart();
+    }
+    document.querySelectorAll('#trendTabGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTrendTab(btn.dataset.ttab));
+    });
+
     document.querySelectorAll('[data-wchart]').forEach(btn => {
       btn.addEventListener('click', () => {
         weightChartMode = btn.dataset.wchart;
