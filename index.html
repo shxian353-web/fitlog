@@ -654,14 +654,73 @@
       50% { opacity: 0.35; transform: scale(0.85); }
     }
 
-    /* ==================== Exercise Card ==================== */
+    /* ==================== Exercise Card (Collapsible) ==================== */
     .ex-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       overflow: hidden;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       box-shadow: var(--shadow-sm);
+    }
+
+    .ex-collapse-head {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      color: var(--fg-primary);
+      text-align: left;
+      transition: background 0.14s;
+    }
+    .ex-collapse-head:active {
+      background: var(--bg-subtle);
+    }
+    .ex-head-left {
+      min-width: 0;
+      flex: 1;
+    }
+    .ex-head-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .ex-head-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .ex-head-muscle {
+      font-size: 11.5px;
+      color: var(--fg-muted);
+      margin-top: 2px;
+    }
+    .ex-head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .ex-chevron {
+      font-size: 12px;
+      color: var(--fg-muted);
+      transition: transform 0.18s;
+    }
+    .ex-card.expanded .ex-chevron {
+      transform: rotate(180deg);
+    }
+    .ex-collapse-body {
+      display: none;
+      border-top: 1px solid var(--border);
+      animation: fadeIn 0.15s ease;
+    }
+    .ex-card.expanded .ex-collapse-body {
+      display: block;
     }
 
     .ex-top {
@@ -1224,7 +1283,7 @@
     <div class="header-inner">
       <div class="brand">
         <span class="brand-title">FITLOG</span>
-        <span id="appVersionBadge" class="brand-ver mono">V3.2</span>
+        <span id="appVersionBadge" class="brand-ver mono">V3.3</span>
       </div>
       <div class="header-actions">
         <button id="themeToggle" class="icon-pill" title="切换黑白灰层次/纯黑暗夜">深浅切换</button>
@@ -1378,7 +1437,7 @@
 
     <!-- ==================== VIEW 3: DISCOVER (WeChat Style Hub) ==================== -->
     <section id="view-discover" class="view">
-      <!-- Discover Menu Home -->
+      <!-- Discover Menu Home (Minimal WeChat Style: Title Only) -->
       <div id="discoverHome">
         <div class="discover-list">
           <button type="button" class="discover-row" id="openTrendsSubBtn">
@@ -1389,13 +1448,9 @@
                   <path d="M16 6.5h3.5V10"/>
                 </svg>
               </div>
-              <div>
-                <div style="font-size:15px; font-weight:700;">趋势</div>
-                <div class="muted">体重净重 · 腰围臂围 · 单器械力量曲线</div>
-              </div>
+              <div style="font-size:15px; font-weight:700;">趋势</div>
             </div>
             <div class="discover-right">
-              <span id="discoverWeightBadge" class="muted mono"></span>
               <span style="font-size:18px; color:var(--fg-muted);">›</span>
             </div>
           </button>
@@ -1408,13 +1463,9 @@
                   <path d="M6.5 9.5L12 8.5l5.5 1M12 8.5v7M9.5 15.5l-1.5 6M14.5 15.5l1.5 6M6.5 9.5L5 14M17.5 9.5L19 14"/>
                 </svg>
               </div>
-              <div>
-                <div style="font-size:15px; font-weight:700;">肌群</div>
-                <div class="muted">360° 全身写实解剖图谱 · 点肌查看器械</div>
-              </div>
+              <div style="font-size:15px; font-weight:700;">肌群</div>
             </div>
             <div class="discover-right">
-              <span class="muted mono">18 块</span>
               <span style="font-size:18px; color:var(--fg-muted);">›</span>
             </div>
           </button>
@@ -1657,8 +1708,9 @@
             <option value="leg_press">45°倒蹬机（股四头肌 + 臀）</option>
             <option value="leg_ext">坐姿腿屈伸（大腿前侧）</option>
             <option value="leg_curl">俯卧/跪姿腿弯举（大腿后侧）</option>
-            <option value="hip_adduction">坐姿夹腿机（大腿内侧/臀外侧）</option>
-            <option value="abs_crunch">器械卷腹 / 举腿（腹直肌）</option>
+            <option value="hip_adduction">坐姿夹腿机（向内·大腿内侧）</option>
+            <option value="hip_abduction">坐姿分腿机（向外·臀部外侧）</option>
+            <option value="abs_crunch">弧形滑轨卷腹（腹直肌 + 侧腹）</option>
           </select>
         </div>
         <div class="form-field">
@@ -1953,15 +2005,29 @@
           <rect x="64" y="60" width="8" height="16" rx="3" transform="rotate(38 68 68)" fill="#FFFFFF"/>
           <path d="M16 94 L42 94 M36 90 L43 94 L36 98" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"/>
           <path d="M80 94 L54 94 M60 90 L53 94 L60 98" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"/>
-          <text x="48" y="124" text-anchor="middle" font-size="9.5" fill="#A1A1AA" font-weight="600">坐姿夹腿机</text>
+          <text x="48" y="124" text-anchor="middle" font-size="9.5" fill="#A1A1AA" font-weight="600">向内夹腿</text>
+        `,
+        hip_abduction: `
+          <rect x="34" y="20" width="28" height="22" rx="6" fill="#52525B"/>
+          <circle cx="48" cy="30" r="6" fill="#D4D4D8"/>
+          <path d="M42 44 L24 82" fill="none" stroke="#D4D4D8" stroke-width="7" stroke-linecap="round"/>
+          <path d="M54 44 L72 82" fill="none" stroke="#D4D4D8" stroke-width="7" stroke-linecap="round"/>
+          <rect x="14" y="58" width="8" height="16" rx="3" transform="rotate(24 18 66)" fill="#FFFFFF"/>
+          <rect x="74" y="58" width="8" height="16" rx="3" transform="rotate(-24 78 66)" fill="#FFFFFF"/>
+          <path d="M40 94 L14 94 M20 90 L13 94 L20 98" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M56 94 L82 94 M76 90 L83 94 L76 98" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="48" y="124" text-anchor="middle" font-size="9.5" fill="#A1A1AA" font-weight="600">向外分腿</text>
         `,
         abs_crunch: `
-          <rect x="26" y="80" width="32" height="6" rx="2" fill="#52525B"/>
-          <circle cx="44" cy="34" r="6" fill="#D4D4D8"/>
-          <path d="M36 44 Q52 52 44 76 L34 76 Q42 54 32 46 Z" fill="#D4D4D8"/>
-          <path d="M42 76 L64 76 L68 92" fill="none" stroke="#D4D4D8" stroke-width="6" stroke-linecap="round"/>
-          <path d="M62 40 Q68 54 58 68 M57 61 L58 69 L65 65" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"/>
-          <text x="46" y="124" text-anchor="middle" font-size="9.5" fill="#A1A1AA" font-weight="600">器械卷腹</text>
+          <!-- Curved Track Ab Coaster -->
+          <path d="M18 86 Q50 98 78 52" fill="none" stroke="#71717A" stroke-width="4" stroke-linecap="round"/>
+          <line x1="72" y1="32" x2="72" y2="96" stroke="#52525B" stroke-width="6" stroke-linecap="round"/>
+          <rect x="26" y="76" width="22" height="7" rx="3" fill="#FFFFFF"/>
+          <circle cx="58" cy="34" r="6" fill="#D4D4D8"/>
+          <path d="M54 42 L36 62 L38 76" fill="none" stroke="#D4D4D8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="56" y1="44" x2="74" y2="38" stroke="#D4D4D8" stroke-width="5" stroke-linecap="round"/>
+          <path d="M36 94 Q54 96 68 72 M61 74 L69 70 L69 79" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="48" y="124" text-anchor="middle" font-size="9.5" fill="#A1A1AA" font-weight="600">滑轨正/侧卷腹</text>
         `
       };
       return `<svg viewBox="0 0 96 136">${m[key] || m.flat_press}</svg>`;
@@ -1982,7 +2048,8 @@
         leg_ext:         { view: 'front', crop: 'lower', primary: ['quad'], secondary: [] },
         leg_curl:        { view: 'back',  crop: 'lower', primary: ['hamstring'], secondary: ['glute', 'calf'] },
         hip_adduction:   { view: 'front', crop: 'lower', primary: ['adductor'], secondary: ['quad'] },
-        abs_crunch:      { view: 'front', crop: 'upper', primary: ['abs'], secondary: ['oblique'] }
+        hip_abduction:   { view: 'back',  crop: 'lower', primary: ['glute'], secondary: ['hamstring'] },
+        abs_crunch:      { view: 'front', crop: 'upper', primary: ['abs', 'oblique'], secondary: [] }
       };
 
       const cfg = configs[key] || configs.flat_press;
@@ -2009,7 +2076,7 @@
     }
 
     /* ==================== Default Data & State ==================== */
-    const APP_VERSION = 'V3.2';
+    const APP_VERSION = 'V3.3';
     const STORAGE_KEY = 'fitlog_v1_state';
     const TIMER_STORAGE_KEY = 'fitlog_v2_timers';
     const BUILTIN_ATLAS = {
@@ -2029,7 +2096,7 @@
         { id: 'd1_2', name: '蝴蝶机夹胸', muscle: '胸大肌整体 / 中缝', diagram: 'pec_deck', defaultSets: 4, minRep: 12, maxRep: 15, rest: 60, note: '手肘微屈，用大臂内侧向中间挤胸', customImg: '' },
         { id: 'd1_3', name: '60° 上斜推举机', muscle: '肩前束 + 副练上胸', diagram: 'incline_press', defaultSets: 3, minRep: 8, maxRep: 12, rest: 90, note: '控制还原，避免耸肩借力', customImg: '' },
         { id: 'd1_4', name: '固定器械侧平举', muscle: '三角肌中束（宽肩）', diagram: 'lateral_raise', defaultSets: 4, minRep: 12, maxRep: 15, rest: 60, note: '选轻重量，用手肘往外顶至与肩同高', customImg: '' },
-        { id: 'd1_5', name: '器械卷腹 / 举腿', muscle: '腹直肌（隔天练腹）', diagram: 'abs_crunch', defaultSets: 3, minRep: 12, maxRep: 15, rest: 60, note: '卷起吐气收紧腹部，慢放不借力', customImg: '' }
+        { id: 'd1_5', name: '弧形滑轨卷腹（正向 + 侧向）', muscle: '腹直肌 + 侧腹（腹外斜肌）', diagram: 'abs_crunch', defaultSets: 5, minRep: 12, maxRep: 15, rest: 60, note: '前3组正向滑行(可挂5-10kg练整体) + 后2组左右转垫侧向滑行(轻片/空载练侧腹)', customImg: '' }
       ],
       day2: [
         { id: 'd2_1', name: '辅助引体向上', muscle: '背阔肌宽度（倒三角）', diagram: 'lat_pulldown', defaultSets: 4, minRep: 8, maxRep: 12, rest: 90, note: '先沉肩，再用手肘向下拉', customImg: '' },
@@ -2042,8 +2109,9 @@
         { id: 'd3_1', name: '45° 倒蹬机（主力）', muscle: '股四头肌 + 臀大肌', diagram: 'leg_press', defaultSets: 4, minRep: 8, maxRep: 12, rest: 90, note: '腰背紧贴靠垫，蹬直时膝盖绝不锁死', customImg: '' },
         { id: 'd3_2', name: '坐姿腿屈伸', muscle: '股四头肌（大腿前侧）', diagram: 'leg_ext', defaultSets: 4, minRep: 12, maxRep: 15, rest: 60, note: '坐着用小腿往上顶，顶端停顿 1 秒', customImg: '' },
         { id: 'd3_3', name: '俯卧 / 跪姿腿弯举', muscle: '腘绳肌（大腿后侧）', diagram: 'leg_curl', defaultSets: 4, minRep: 12, maxRep: 15, rest: 60, note: '胯部紧贴垫子不翘屁股，慢放控制', customImg: '' },
-        { id: 'd3_4', name: '坐姿夹腿机（髋内收/外展）', muscle: '大腿内侧 / 臀外侧', diagram: 'hip_adduction', defaultSets: 3, minRep: 12, maxRep: 15, rest: 60, note: '往里夹紧停顿 1 秒，慢放控制不借力', customImg: '' },
-        { id: 'd3_5', name: '器械卷腹 / 举腿', muscle: '腹直肌（隔天练腹）', diagram: 'abs_crunch', defaultSets: 3, minRep: 12, maxRep: 15, rest: 60, note: '练完腿补 3 组腹，卷起吐气收紧', customImg: '' }
+        { id: 'd3_4', name: '坐姿夹腿机（向内·髋内收）', muscle: '大腿内侧（内收肌）', diagram: 'hip_adduction', defaultSets: 3, minRep: 12, maxRep: 15, rest: 60, note: '往里夹紧停顿 1 秒，慢放控制不借力', customImg: '' },
+        { id: 'd3_6', name: '坐姿分腿机（向外·髋外展）', muscle: '臀部外侧（臀中小肌）', diagram: 'hip_abduction', defaultSets: 3, minRep: 12, maxRep: 15, rest: 60, note: '往外顶开停顿 1 秒，感受臀部外侧发力', customImg: '' },
+        { id: 'd3_5', name: '弧形滑轨卷腹（正向 + 侧向）', muscle: '腹直肌 + 侧腹（腹外斜肌）', diagram: 'abs_crunch', defaultSets: 5, minRep: 12, maxRep: 15, rest: 60, note: '前3组正向滑行(可挂5-10kg练整体) + 后2组左右转垫侧向滑行(轻片/空载练侧腹)', customImg: '' }
       ]
     };
 
@@ -2097,7 +2165,52 @@
       state.migrations.v32 = true;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     })();
+    // Non-destructive one-time migration for V3.3 (splits hip adduction/abduction + updates abs to Ab Coaster Forward+Side)
+    (function migrateV33() {
+      if (state.migrations?.v33) return;
+      state.migrations = state.migrations || {};
+      const absNote = '前3组正向滑行(可挂5-10kg练整体) + 后2组左右转垫侧向滑行(轻片/空载练侧腹)';
+      // Update Day 1 abs
+      const d1 = state.exercises.day1 || (state.exercises.day1 = []);
+      const d1Abs = d1.find(x => x.id === 'd1_5' || x.diagram === 'abs_crunch');
+      if (d1Abs) {
+        d1Abs.name = '弧形滑轨卷腹（正向 + 侧向）';
+        d1Abs.muscle = '腹直肌 + 侧腹（腹外斜肌）';
+        d1Abs.defaultSets = 5;
+        d1Abs.note = absNote;
+      } else {
+        d1.push({ id: 'd1_5', name: '弧形滑轨卷腹（正向 + 侧向）', muscle: '腹直肌 + 侧腹（腹外斜肌）', diagram: 'abs_crunch', defaultSets: 5, minRep: 12, maxRep: 15, rest: 60, note: absNote, customImg: '' });
+      }
+      // Update Day 3: split hip adduction + abduction, update abs
+      const d3 = state.exercises.day3 || (state.exercises.day3 = []);
+      const addItem = d3.find(x => x.id === 'd3_4' || x.diagram === 'hip_adduction');
+      if (addItem) {
+        addItem.name = '坐姿夹腿机（向内·髋内收）';
+        addItem.muscle = '大腿内侧（内收肌）';
+      } else {
+        d3.push({ id: 'd3_4', name: '坐姿夹腿机（向内·髋内收）', muscle: '大腿内侧（内收肌）', diagram: 'hip_adduction', defaultSets: 3, minRep: 12, maxRep: 15, rest: 60, note: '往里夹紧停顿 1 秒，慢放控制不借力', customImg: '' });
+      }
+      if (!d3.some(x => x.id === 'd3_6' || x.diagram === 'hip_abduction')) {
+        const absIdx = d3.findIndex(x => x.id === 'd3_5' || x.diagram === 'abs_crunch');
+        const abdItem = { id: 'd3_6', name: '坐姿分腿机（向外·髋外展）', muscle: '臀部外侧（臀中小肌）', diagram: 'hip_abduction', defaultSets: 3, minRep: 12, maxRep: 15, rest: 60, note: '往外顶开停顿 1 秒，感受臀部外侧发力', customImg: '' };
+        if (absIdx >= 0) d3.splice(absIdx, 0, abdItem);
+        else d3.push(abdItem);
+      }
+      const d3Abs = d3.find(x => x.id === 'd3_5' || x.diagram === 'abs_crunch');
+      if (d3Abs) {
+        d3Abs.name = '弧形滑轨卷腹（正向 + 侧向）';
+        d3Abs.muscle = '腹直肌 + 侧腹（腹外斜肌）';
+        d3Abs.defaultSets = 5;
+        d3Abs.note = absNote;
+      } else {
+        d3.push({ id: 'd3_5', name: '弧形滑轨卷腹（正向 + 侧向）', muscle: '腹直肌 + 侧腹（腹外斜肌）', diagram: 'abs_crunch', defaultSets: 5, minRep: 12, maxRep: 15, rest: 60, note: absNote, customImg: '' });
+      }
+      state.migrations.v33 = true;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    })();
+
     let currentDate = todayStr();
+    const expandedExSet = new Set();
     let currentWeightMode = 'nude';
     let currentDayType = 'day1';
     let calYear = new Date().getFullYear();
@@ -2477,6 +2590,10 @@
           ? `<img src="${ex.customImg}" alt="${ex.name}" />`
           : (builtinStrip ? `<img src="${builtinStrip}" alt="${ex.name}" />` : getDiagramSVG(ex.diagram));
 
+        const doneCount = sets.filter(s => s.done).length;
+        const allDone = sets.length > 0 && doneCount === sets.length;
+        const isExpanded = expandedExSet.has(`${currentDate}::${ex.id}`);
+
         const rowsHtml = sets.map((s, idx) => `
           <div class="set-row ${s.done ? 'done' : ''}">
             <div class="set-num mono">${idx + 1}</div>
@@ -2487,36 +2604,47 @@
         `).join('');
 
         return `
-          <div class="ex-card">
-            <div class="ex-top ${builtinStrip ? 'has-strip' : ''}">
-              <div class="ex-visual ${builtinStrip ? 'strip-visual' : ''}">${visualHtml}</div>
-              <div class="ex-info">
-                <div>
-                  <div class="ex-name-row">
-                    <h3 class="ex-name">${ex.name}</h3>
-                    ${canUpgrade ? '<span class="badge badge-red">建议 +1 格重量</span>' : ''}
-                  </div>
-                  <div class="ex-meta" style="margin-top:6px;">
-                    <span class="badge">${ex.muscle}</span>
-                    <span class="badge mono">${ex.minRep}~${ex.maxRep} 次</span>
-                    <span class="badge mono">休 ${ex.rest}s</span>
-                  </div>
+          <div class="ex-card ${isExpanded ? 'expanded' : ''}" data-card-ex="${ex.id}">
+            <button type="button" class="ex-collapse-head" data-toggle-ex="${ex.id}">
+              <div class="ex-head-left">
+                <div class="ex-head-title-row">
+                  <span class="ex-head-name">${ex.name}</span>
+                  ${canUpgrade ? '<span class="badge badge-red">建议 +1 格</span>' : ''}
                 </div>
-                <div class="ex-prev mono">${prevText}</div>
-                <input type="text" class="ex-note-input" data-note-ex="${ex.id}" value="${ex.note || ''}" placeholder="添加器械调节笔记（如：座椅第3格）" />
+                <div class="ex-head-muscle">${ex.muscle}</div>
               </div>
-            </div>
-            <div class="sets-wrap">
-              <div class="set-header">
-                <div>组</div><div>重量 (kg)</div><div>次数</div><div>完成</div>
+              <div class="ex-head-right">
+                <span class="badge mono ${allDone ? 'badge-dark' : ''}">${allDone ? '✓ ' : ''}${doneCount}/${sets.length} 组</span>
+                <span class="ex-chevron">▾</span>
               </div>
-              ${rowsHtml}
-              <div class="sets-footer">
-                <div style="display:flex; gap:6px;">
-                  <button type="button" class="btn btn-secondary btn-sm add-set-btn" data-ex="${ex.id}">+ 加一组</button>
-                  <button type="button" class="btn btn-ghost btn-sm del-set-btn" data-ex="${ex.id}">- 减一组</button>
+            </button>
+            <div class="ex-collapse-body">
+              <div class="ex-top ${builtinStrip ? 'has-strip' : ''}">
+                <div class="ex-visual ${builtinStrip ? 'strip-visual' : ''}">${visualHtml}</div>
+                <div class="ex-info">
+                  <div>
+                    <div class="ex-meta">
+                      <span class="badge">${ex.muscle}</span>
+                      <span class="badge mono">${ex.minRep}~${ex.maxRep} 次</span>
+                      <span class="badge mono">休 ${ex.rest}s</span>
+                    </div>
+                  </div>
+                  <div class="ex-prev mono">${prevText}</div>
+                  <input type="text" class="ex-note-input" data-note-ex="${ex.id}" value="${ex.note || ''}" placeholder="添加器械调节笔记（如：座椅第3格）" />
                 </div>
-                <button type="button" class="btn btn-ghost btn-sm quick-rest-btn" data-rest="${ex.rest}">⏱ 倒计时 ${ex.rest}s</button>
+              </div>
+              <div class="sets-wrap">
+                <div class="set-header">
+                  <div>组</div><div>重量 (kg)</div><div>次数</div><div>完成</div>
+                </div>
+                ${rowsHtml}
+                <div class="sets-footer">
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-secondary btn-sm add-set-btn" data-ex="${ex.id}">+ 加一组</button>
+                    <button type="button" class="btn btn-ghost btn-sm del-set-btn" data-ex="${ex.id}">- 减一组</button>
+                  </div>
+                  <button type="button" class="btn btn-ghost btn-sm quick-rest-btn" data-rest="${ex.rest}">⏱ 倒计时 ${ex.rest}s</button>
+                </div>
               </div>
             </div>
           </div>
@@ -2529,6 +2657,22 @@
 
     function bindExerciseEvents() {
       const log = ensureLog(currentDate);
+
+      // Independent manual expand/collapse per exercise (multi-open allowed)
+      document.querySelectorAll('.ex-collapse-head').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const exId = e.currentTarget.dataset.toggleEx;
+          const k = `${currentDate}::${exId}`;
+          const card = e.currentTarget.closest('.ex-card');
+          if (expandedExSet.has(k)) {
+            expandedExSet.delete(k);
+            card.classList.remove('expanded');
+          } else {
+            expandedExSet.add(k);
+            card.classList.add('expanded');
+          }
+        });
+      });
 
       document.querySelectorAll('.set-weight').forEach(inp => {
         inp.addEventListener('change', e => {
@@ -2966,11 +3110,6 @@
       document.getElementById('discoverHome').style.display = sub === 'home' ? 'block' : 'none';
       document.getElementById('discoverTrends').style.display = sub === 'trends' ? 'block' : 'none';
       document.getElementById('discoverAtlas').style.display = sub === 'atlas' ? 'block' : 'none';
-      if (sub === 'home') {
-        const wDates = Object.keys(state.logs).filter(d => state.logs[d].weight).sort();
-        const badge = document.getElementById('discoverWeightBadge');
-        badge.textContent = wDates.length ? `${state.logs[wDates[wDates.length - 1]].weight.net.toFixed(1)} kg` : '';
-      }
       if (sub === 'trends') renderTrends();
       if (sub === 'atlas') renderAtlas();
       window.scrollTo({ top: 0, behavior: 'smooth' });
