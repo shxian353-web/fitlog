@@ -1224,7 +1224,7 @@
     <div class="header-inner">
       <div class="brand">
         <span class="brand-title">FITLOG</span>
-        <span id="appVersionBadge" class="brand-ver mono">V3.1</span>
+        <span id="appVersionBadge" class="brand-ver mono">V3.2</span>
       </div>
       <div class="header-actions">
         <button id="themeToggle" class="icon-pill" title="切换黑白灰层次/纯黑暗夜">深浅切换</button>
@@ -1657,6 +1657,7 @@
             <option value="leg_press">45°倒蹬机（股四头肌 + 臀）</option>
             <option value="leg_ext">坐姿腿屈伸（大腿前侧）</option>
             <option value="leg_curl">俯卧/跪姿腿弯举（大腿后侧）</option>
+            <option value="hip_adduction">坐姿夹腿机（大腿内侧/臀外侧）</option>
             <option value="abs_crunch">器械卷腹 / 举腿（腹直肌）</option>
           </select>
         </div>
@@ -1755,6 +1756,10 @@
         quad: [
           'M 76,147 C 84,151 92,158 95,168 C 96,184 93,198 86,206 C 79,206 73,200 71,188 C 68,172 70,156 76,147 Z',
           'M 124,147 C 116,151 108,158 105,168 C 104,184 107,198 114,206 C 121,206 127,200 129,188 C 132,172 130,156 124,147 Z'
+        ],
+        adductor: [
+          'M 86,156 C 92,157 98,162 99,173 C 98,186 95,196 90,201 C 86,194 85,176 86,156 Z',
+          'M 114,156 C 108,157 102,162 101,173 C 102,186 105,196 110,201 C 114,194 115,176 114,156 Z'
         ],
         calf: [
           'M 77,216 C 83,217 88,223 89,235 C 88,248 84,259 80,266 C 76,264 73,254 72,240 C 71,228 73,219 77,216 Z',
@@ -1939,6 +1944,17 @@
           <path d="M84 70 Q82 50 68 40 M74 39 L67 40 L71 46" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"/>
           <text x="46" y="124" text-anchor="middle" font-size="9.5" fill="#A1A1AA" font-weight="600">跪/俯卧腿弯举</text>
         `,
+        hip_adduction: `
+          <rect x="34" y="20" width="28" height="22" rx="6" fill="#52525B"/>
+          <circle cx="48" cy="30" r="6" fill="#D4D4D8"/>
+          <path d="M40 44 L16 82" fill="none" stroke="#D4D4D8" stroke-width="7" stroke-linecap="round"/>
+          <path d="M56 44 L80 82" fill="none" stroke="#D4D4D8" stroke-width="7" stroke-linecap="round"/>
+          <rect x="24" y="60" width="8" height="16" rx="3" transform="rotate(-38 28 68)" fill="#FFFFFF"/>
+          <rect x="64" y="60" width="8" height="16" rx="3" transform="rotate(38 68 68)" fill="#FFFFFF"/>
+          <path d="M16 94 L42 94 M36 90 L43 94 L36 98" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M80 94 L54 94 M60 90 L53 94 L60 98" fill="none" stroke="#DC2626" stroke-width="2.2" stroke-linecap="round"/>
+          <text x="48" y="124" text-anchor="middle" font-size="9.5" fill="#A1A1AA" font-weight="600">坐姿夹腿机</text>
+        `,
         abs_crunch: `
           <rect x="26" y="80" width="32" height="6" rx="2" fill="#52525B"/>
           <circle cx="44" cy="34" r="6" fill="#D4D4D8"/>
@@ -1965,6 +1981,7 @@
         leg_press:       { view: 'front', crop: 'lower', primary: ['quad'], secondary: ['calf'] },
         leg_ext:         { view: 'front', crop: 'lower', primary: ['quad'], secondary: [] },
         leg_curl:        { view: 'back',  crop: 'lower', primary: ['hamstring'], secondary: ['glute', 'calf'] },
+        hip_adduction:   { view: 'front', crop: 'lower', primary: ['adductor'], secondary: ['quad'] },
         abs_crunch:      { view: 'front', crop: 'upper', primary: ['abs'], secondary: ['oblique'] }
       };
 
@@ -1992,7 +2009,7 @@
     }
 
     /* ==================== Default Data & State ==================== */
-    const APP_VERSION = 'V3.1';
+    const APP_VERSION = 'V3.2';
     const STORAGE_KEY = 'fitlog_v1_state';
     const TIMER_STORAGE_KEY = 'fitlog_v2_timers';
     const BUILTIN_ATLAS = {
@@ -2011,7 +2028,8 @@
         { id: 'd1_1', name: '平躺固定推胸机', muscle: '胸大肌中部 / 整体', diagram: 'flat_press', defaultSets: 4, minRep: 8, maxRep: 12, rest: 90, note: '手柄对准胸中部，沉肩挺胸慢放', customImg: '' },
         { id: 'd1_2', name: '蝴蝶机夹胸', muscle: '胸大肌整体 / 中缝', diagram: 'pec_deck', defaultSets: 4, minRep: 12, maxRep: 15, rest: 60, note: '手肘微屈，用大臂内侧向中间挤胸', customImg: '' },
         { id: 'd1_3', name: '60° 上斜推举机', muscle: '肩前束 + 副练上胸', diagram: 'incline_press', defaultSets: 3, minRep: 8, maxRep: 12, rest: 90, note: '控制还原，避免耸肩借力', customImg: '' },
-        { id: 'd1_4', name: '固定器械侧平举', muscle: '三角肌中束（宽肩）', diagram: 'lateral_raise', defaultSets: 4, minRep: 12, maxRep: 15, rest: 60, note: '选轻重量，用手肘往外顶至与肩同高', customImg: '' }
+        { id: 'd1_4', name: '固定器械侧平举', muscle: '三角肌中束（宽肩）', diagram: 'lateral_raise', defaultSets: 4, minRep: 12, maxRep: 15, rest: 60, note: '选轻重量，用手肘往外顶至与肩同高', customImg: '' },
+        { id: 'd1_5', name: '器械卷腹 / 举腿', muscle: '腹直肌（隔天练腹）', diagram: 'abs_crunch', defaultSets: 3, minRep: 12, maxRep: 15, rest: 60, note: '卷起吐气收紧腹部，慢放不借力', customImg: '' }
       ],
       day2: [
         { id: 'd2_1', name: '辅助引体向上', muscle: '背阔肌宽度（倒三角）', diagram: 'lat_pulldown', defaultSets: 4, minRep: 8, maxRep: 12, rest: 90, note: '先沉肩，再用手肘向下拉', customImg: '' },
@@ -2023,7 +2041,9 @@
       day3: [
         { id: 'd3_1', name: '45° 倒蹬机（主力）', muscle: '股四头肌 + 臀大肌', diagram: 'leg_press', defaultSets: 4, minRep: 8, maxRep: 12, rest: 90, note: '腰背紧贴靠垫，蹬直时膝盖绝不锁死', customImg: '' },
         { id: 'd3_2', name: '坐姿腿屈伸', muscle: '股四头肌（大腿前侧）', diagram: 'leg_ext', defaultSets: 4, minRep: 12, maxRep: 15, rest: 60, note: '坐着用小腿往上顶，顶端停顿 1 秒', customImg: '' },
-        { id: 'd3_3', name: '俯卧 / 跪姿腿弯举', muscle: '腘绳肌（大腿后侧）', diagram: 'leg_curl', defaultSets: 4, minRep: 12, maxRep: 15, rest: 60, note: '胯部紧贴垫子不翘屁股，慢放控制', customImg: '' }
+        { id: 'd3_3', name: '俯卧 / 跪姿腿弯举', muscle: '腘绳肌（大腿后侧）', diagram: 'leg_curl', defaultSets: 4, minRep: 12, maxRep: 15, rest: 60, note: '胯部紧贴垫子不翘屁股，慢放控制', customImg: '' },
+        { id: 'd3_4', name: '坐姿夹腿机（髋内收/外展）', muscle: '大腿内侧 / 臀外侧', diagram: 'hip_adduction', defaultSets: 3, minRep: 12, maxRep: 15, rest: 60, note: '往里夹紧停顿 1 秒，慢放控制不借力', customImg: '' },
+        { id: 'd3_5', name: '器械卷腹 / 举腿', muscle: '腹直肌（隔天练腹）', diagram: 'abs_crunch', defaultSets: 3, minRep: 12, maxRep: 15, rest: 60, note: '练完腿补 3 组腹，卷起吐气收紧', customImg: '' }
       ]
     };
 
@@ -2060,6 +2080,23 @@
     }
 
     let state = loadState();
+
+    // Non-destructive one-time migration for V3.2 (adds abs on Push/Leg + Hip Adduction on Leg without touching logs)
+    (function migrateV32() {
+      if (state.migrations?.v32) return;
+      state.migrations = state.migrations || {};
+      const addIfMissing = (day, item) => {
+        const list = state.exercises[day] || (state.exercises[day] = []);
+        if (!list.some(x => x.id === item.id || x.diagram === item.diagram)) {
+          list.push(item);
+        }
+      };
+      addIfMissing('day1', { id: 'd1_5', name: '器械卷腹 / 举腿', muscle: '腹直肌（隔天练腹）', diagram: 'abs_crunch', defaultSets: 3, minRep: 12, maxRep: 15, rest: 60, note: '卷起吐气收紧腹部，慢放不借力', customImg: '' });
+      addIfMissing('day3', { id: 'd3_4', name: '坐姿夹腿机（髋内收/外展）', muscle: '大腿内侧 / 臀外侧', diagram: 'hip_adduction', defaultSets: 3, minRep: 12, maxRep: 15, rest: 60, note: '往里夹紧停顿 1 秒，慢放控制不借力', customImg: '' });
+      addIfMissing('day3', { id: 'd3_5', name: '器械卷腹 / 举腿', muscle: '腹直肌（隔天练腹）', diagram: 'abs_crunch', defaultSets: 3, minRep: 12, maxRep: 15, rest: 60, note: '练完腿补 3 组腹，卷起吐气收紧', customImg: '' });
+      state.migrations.v32 = true;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    })();
     let currentDate = todayStr();
     let currentWeightMode = 'nude';
     let currentDayType = 'day1';
@@ -2167,14 +2204,41 @@
       return state.logs[date];
     }
 
+    // Determine the TRUE trained dayType strictly from completed sets first ("以我训练为主")
+    function getEffectiveDayType(log) {
+      if (!log) return null;
+      const counts = { day1: 0, day2: 0, day3: 0 };
+      const records = log.records || {};
+      ['day1', 'day2', 'day3'].forEach(dayKey => {
+        const ids = new Set((state.exercises[dayKey] || []).map(x => x.id));
+        Object.entries(records).forEach(([exId, sets]) => {
+          if (ids.has(exId) || exId.startsWith('d' + dayKey.slice(3) + '_')) {
+            counts[dayKey] += (sets || []).filter(s => s.done).length;
+          }
+        });
+      });
+      let bestDay = null, bestCount = 0;
+      ['day1', 'day2', 'day3'].forEach(d => {
+        if (counts[d] > bestCount) { bestCount = counts[d]; bestDay = d; }
+      });
+      if (bestDay) return bestDay;
+      if (log.dayType === 'rest') return 'rest';
+      if (log.durationSec > 0 && log.dayType) return log.dayType;
+      return null;
+    }
+
     function getRecommendedDay(forDate) {
       const dates = Object.keys(state.logs)
-        .filter(d => d < forDate && state.logs[d].dayType)
+        .filter(d => d < forDate)
         .sort();
-      if (!dates.length) return 'day1';
-      const last = state.logs[dates[dates.length - 1]].dayType;
-      const order = { day1: 'day2', day2: 'day3', day3: 'rest', rest: 'day1' };
-      return order[last] || 'day1';
+      for (let i = dates.length - 1; i >= 0; i--) {
+        const eff = getEffectiveDayType(state.logs[dates[i]]);
+        if (eff) {
+          const order = { day1: 'day2', day2: 'day3', day3: 'rest', rest: 'day1' };
+          return order[eff] || 'day1';
+        }
+      }
+      return 'day1';
     }
 
     function getLastExerciseRecord(exId, beforeDate) {
@@ -2297,8 +2361,13 @@
       });
       checkAbsReminder();
 
-      // Day Selector
-      currentDayType = log.dayType || recDay;
+      // Day Selector (Prioritize actually trained dayType when opening a date)
+      const effToday = getEffectiveDayType(log);
+      if (!log._manualPicked) {
+        currentDayType = effToday || log.dayType || recDay;
+      } else {
+        currentDayType = log.dayType || effToday || recDay;
+      }
       document.querySelectorAll('#daySelector .seg-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.day === currentDayType);
       });
@@ -2482,8 +2551,16 @@
           const { ex, idx, rest } = e.currentTarget.dataset;
           const setObj = log.records[ex][idx];
           setObj.done = !setObj.done;
+          if (setObj.done) {
+            log.dayType = currentDayType;
+            // Auto-check abs habit when checking an abs exercise set
+            const exObj = (state.exercises[currentDayType] || []).find(x => x.id === ex);
+            if (exObj && exObj.diagram === 'abs_crunch') {
+              log.habits.abs = true;
+            }
+          }
           saveState();
-          renderExerciseCards();
+          renderToday();
           if (setObj.done) {
             startRestTimer(Number(rest) || 90);
           }
@@ -2551,9 +2628,9 @@
       for (let d = 1; d <= daysInMonth; d++) {
         const dStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
         const log = state.logs[dStr];
-        const hasTrained = log && log.dayType && log.dayType !== 'rest' &&
-          (log.durationSec > 0 || Object.values(log.records || {}).some(arr => arr.some(s => s.done)));
-        const isRest = log && log.dayType === 'rest';
+        const effType = getEffectiveDayType(log);
+        const hasTrained = effType && effType !== 'rest';
+        const isRest = effType === 'rest';
         const mins = log?.durationSec ? Math.round(log.durationSec / 60) : 0;
 
         if (hasTrained) {
@@ -2571,7 +2648,7 @@
 
         let tagHtml = '';
         if (hasTrained) {
-          tagHtml = `<span class="cal-tag">${DAY_LABELS[log.dayType]}</span>`;
+          tagHtml = `<span class="cal-tag">${DAY_LABELS[effType]}</span>`;
         } else if (isRest) {
           tagHtml = `<span class="cal-tag rest">休</span>`;
         }
@@ -2644,10 +2721,11 @@
           `).join('')
         : `<p class="muted" style="margin:8px 0 0;">当日无已勾选的训练组数。</p>`;
 
+      const effDetailType = getEffectiveDayType(log) || log.dayType;
       box.innerHTML = `
         <div class="card-header">
           <div>
-            <h3 class="card-title mono">${dateStr} · ${DAY_FULL[log.dayType] || ''}</h3>
+            <h3 class="card-title mono">${dateStr} · ${DAY_FULL[effDetailType] || ''}</h3>
             <div class="muted" style="margin-top:2px;">时长：${mins} 分钟 ｜ ${wText}${mText}</div>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" onclick="jumpToDate('${dateStr}')">编辑当天</button>
@@ -2955,6 +3033,7 @@
       oblique: { cn: '腹外斜肌 / 鲨鱼线', en: 'External Obliques', role: '收紧腰腹两侧线条，打造人鱼线与紧致腰身', ex: '核心稳定与侧腹控制' },
       glute: { cn: '臀大肌', en: 'Gluteus Maximus', role: '下肢发力引擎，支撑挺拔站姿与裤型质感', ex: '腿 · 45° 倒蹬机' },
       quad: { cn: '股四头肌（大腿前侧）', en: 'Quadriceps', role: '大腿正面四头分明线条，全身最大增肌促睾肌群', ex: '腿 · 45° 倒蹬机 + 坐姿腿屈伸' },
+      adductor: { cn: '大腿内收肌（大腿内侧）', en: 'Hip Adductors', role: '紧致大腿内侧线条，增强下肢稳定与协调性', ex: '腿 · 坐姿夹腿机（髋内收/外展）' },
       hamstring: { cn: '腘绳肌（大腿后侧）', en: 'Hamstrings', role: '平衡大腿前后力量，保护膝关节稳定性', ex: '腿 · 坐姿/跪姿腿弯举' },
       calf: { cn: '小腿三头肌', en: 'Calves / Gastrocnemius', role: '改善高瘦身材小腿过细问题，提升下肢匀称度', ex: '腿 · 坐姿提踵（可选）' }
     };
@@ -3139,6 +3218,7 @@
         currentDayType = btn.dataset.day;
         const log = ensureLog(currentDate);
         log.dayType = currentDayType;
+        log._manualPicked = true;
         saveState();
         renderToday();
       });
